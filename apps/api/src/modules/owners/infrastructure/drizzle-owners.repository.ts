@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { asc, count, eq, ilike, or, sql, type SQL } from 'drizzle-orm';
 import { offsetOf, type PageRequest, type PageSlice } from '../../../common/application/pagination';
-import { containsPattern } from '../../../database/contains-pattern';
+import { containsPattern, containsText } from '../../../database/contains-pattern';
 import { DatabaseContext } from '../../../database/database-context';
 import { mapUniqueViolation } from '../../../database/pg-errors';
 import { owners, pets } from '../../../database/schema';
@@ -102,11 +102,11 @@ export class DrizzleOwnersRepository extends OwnersRepository {
 
 function matches(search?: string): SQL | undefined {
   if (!search) return undefined;
-  const pattern = containsPattern(search);
-  const digits = search.replace(/\D/g, '');
+  // Telefone só quando o termo parece um telefone: "Ana 2" não deve trazer todo número com 2.
+  const digits = /^[\d\s()+-]+$/.test(search) ? search.replace(/\D/g, '') : '';
   return or(
-    ilike(owners.name, pattern),
-    ilike(owners.email, pattern),
+    containsText(owners.name, search),
+    ilike(owners.email, containsPattern(search)),
     digits ? ilike(owners.phone, containsPattern(digits)) : undefined,
   );
 }

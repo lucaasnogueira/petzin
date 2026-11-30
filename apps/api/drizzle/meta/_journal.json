@@ -15,6 +15,20 @@
       "when": 1796046385400,
       "tag": "0001_integrity_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796067094028,
+      "tag": "0002_breeds",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796067726521,
+      "tag": "0003_unaccent",
+      "breakpoints": true
     }
   ]
 }

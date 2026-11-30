@@ -22,6 +22,7 @@ import {
   serial,
   timestamp,
   unique,
+  uniqueIndex,
   varchar,
 } from 'drizzle-orm/pg-core';
 import { HEALTH_RECORD_TYPES } from '../modules/health-records/domain/health-record';
@@ -57,6 +58,22 @@ export const owners = pgTable(
   ],
 );
 
+/** Catálogo de raças por espécie: evita "Labrador", "labrador" e "Lab" convivendo nos pets. */
+export const breeds = pgTable(
+  'breeds',
+  {
+    id: serial('id').primaryKey(),
+    species: speciesEnum('species').notNull(),
+    name: varchar('name', { length: 80 }).notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    // Alvo da FK composta em pets: o banco garante que a raça é da espécie do pet.
+    unique('breeds_species_name_key').on(t.species, t.name),
+    uniqueIndex('breeds_species_lower_name_key').on(t.species, sql`lower(${t.name})`),
+  ],
+);
+
 /** Cada animal é uma linha própria, então dá para buscar o "Rex" individualmente. */
 export const pets = pgTable(
   'pets',
@@ -75,6 +92,15 @@ export const pets = pgTable(
   (t) => [
     // Alvo da FK composta em reservation_pets: o banco garante que o pet é do tutor da reserva.
     unique('pets_id_owner_id_key').on(t.id, t.ownerId),
+    // Renomear a raça atualiza os pets; raça em uso não pode ser apagada.
+    foreignKey({
+      name: 'pets_breed_fk',
+      columns: [t.species, t.breed],
+      foreignColumns: [breeds.species, breeds.name],
+    })
+      .onUpdate('cascade')
+      .onDelete('restrict'),
+    index('pets_species_breed_idx').on(t.species, t.breed),
     index('pets_owner_id_idx').on(t.ownerId),
     index('pets_name_idx').on(t.name),
   ],

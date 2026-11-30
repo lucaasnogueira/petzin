@@ -4,8 +4,10 @@ import { type Page, type PageRequest, toPage } from '../../../common/application
 import type { CalendarDate } from '../../../common/domain/calendar-date';
 import { Clock } from '../../../common/domain/clock';
 import { NotFoundError } from '../../../common/domain/domain.errors';
+import { BreedsRepository } from '../../breeds/application/breeds.repository';
+import { breedNotRegistered } from '../../breeds/domain/breed.errors';
 import { OwnersRepository } from '../../owners/application/owners.repository';
-import type { PetDetails } from '../domain/pet';
+import type { PetDetails, Species } from '../domain/pet';
 import { birthDateInFuture, petHasReservations } from '../domain/pet.errors';
 import { type PetChanges, type PetData, type PetFilter, PetsRepository } from './pets.repository';
 
@@ -14,6 +16,7 @@ export class PetsService {
   constructor(
     private readonly pets: PetsRepository,
     private readonly owners: OwnersRepository,
+    private readonly breeds: BreedsRepository,
     private readonly clock: Clock,
   ) {}
 
@@ -30,12 +33,19 @@ export class PetsService {
   async create(data: PetData): Promise<PetDetails> {
     this.ensureNotInFuture(data.birthDate);
     if (!(await this.owners.exists(data.ownerId))) throw new NotFoundError('OWNER', data.ownerId);
-    return this.getById(await this.pets.create(data));
+    const breed = await this.resolveBreed(data.species, data.breed);
+    return this.getById(await this.pets.create({ ...data, breed }));
   }
 
   async update(id: number, changes: PetChanges): Promise<PetDetails> {
     this.ensureNotInFuture(changes.birthDate);
-    if (hasChanges(changes)) await this.pets.update(id, changes);
+    const pet = await this.getById(id);
+    if (!hasChanges(changes)) return pet;
+
+    // Mudar só a espécie também revalida a raça que o pet já tem.
+    const species = changes.species ?? pet.species;
+    const breed = changes.breed === undefined ? pet.breed : changes.breed;
+    await this.pets.update(id, { ...changes, breed: await this.resolveBreed(species, breed) });
     return this.getById(id);
   }
 
@@ -44,6 +54,14 @@ export class PetsService {
     const reservationsCount = await this.pets.countReservations(id);
     if (reservationsCount > 0) throw petHasReservations(reservationsCount);
     if (!(await this.pets.delete(id))) throw new NotFoundError('PET', id);
+  }
+
+  /** Troca o texto informado pela grafia cadastrada ("labrador" → "Labrador"). */
+  private async resolveBreed(species: Species, breed?: string | null): Promise<string | null> {
+    if (!breed) return null;
+    const registered = await this.breeds.findByName(species, breed);
+    if (!registered) throw breedNotRegistered(breed);
+    return registered.name;
   }
 
   private ensureNotInFuture(birthDate?: CalendarDate | null): void {

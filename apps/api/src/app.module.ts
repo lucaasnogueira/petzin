@@ -4,6 +4,7 @@ import { ClockModule } from './common/infrastructure/clock.module';
 import { validateEnv } from './config/env';
 import { DatabaseModule } from './database/database.module';
 import { AvailabilityModule } from './modules/availability/availability.module';
+import { BreedsModule } from './modules/breeds/breeds.module';
 import { HealthController } from './modules/health/health.controller';
 import { HealthRecordsModule } from './modules/health-records/health-records.module';
 import { KennelsModule } from './modules/kennels/kennels.module';
@@ -18,6 +19,7 @@ import { ReservationsModule } from './modules/reservations/reservations.module';
     DatabaseModule,
     ClockModule,
     OwnersModule,
+    BreedsModule,
     PetsModule,
     HealthRecordsModule,
     KennelsModule,

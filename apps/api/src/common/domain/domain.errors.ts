@@ -30,6 +30,7 @@ export class BusinessRuleError extends DomainError {
 const ENTITIES = {
   OWNER: 'Tutor',
   PET: 'Pet',
+  BREED: 'Raça',
   RESERVATION: 'Reserva',
   KENNEL: 'Canil',
   HEALTH_RECORD: 'Registro de saúde',

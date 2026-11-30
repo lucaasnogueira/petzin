@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { and, asc, count, eq, ilike, inArray, or, type SQL } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, or, type SQL } from 'drizzle-orm';
 import { offsetOf, type PageRequest, type PageSlice } from '../../../common/application/pagination';
-import { containsPattern } from '../../../database/contains-pattern';
+import { containsText } from '../../../database/contains-pattern';
 import { DatabaseContext } from '../../../database/database-context';
 import { owners, pets, reservationPets } from '../../../database/schema';
 import {
@@ -110,12 +110,15 @@ export class DrizzlePetsRepository extends PetsRepository {
 }
 
 function matches({ search, ownerId, species }: PetFilter): SQL | undefined {
-  const pattern = search && containsPattern(search);
   return and(
     ownerId ? eq(pets.ownerId, ownerId) : undefined,
     species ? eq(pets.species, species) : undefined,
-    pattern
-      ? or(ilike(pets.name, pattern), ilike(pets.breed, pattern), ilike(owners.name, pattern))
+    search
+      ? or(
+          containsText(pets.name, search),
+          containsText(pets.breed, search),
+          containsText(owners.name, search),
+        )
       : undefined,
   );
 }
