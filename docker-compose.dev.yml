@@ -1,0 +1,6 @@
+# Publica a porta do banco no host, para rodar a API e os testes e2e fora dos containers:
+#   npm run db:up
+services:
+  db:
+    ports:
+      - '${DB_PORT:-5432}:5432'

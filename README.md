@@ -78,9 +78,10 @@ docker compose down -v         # para tudo e apaga o banco
 > `HOTEL_TIMEZONE` ao subir (ex.: `HOTEL_TIMEZONE=America/Sao_Paulo docker compose up --build`): o
 > compose repassa o mesmo valor para a API e para o front.
 
-> **Porta ocupada?** Se já existir algo usando 5432, 3000 ou 8080, troque a porta na hora de subir:
-> `DB_PORT=5433 API_PORT=3001 WEB_PORT=8081 docker compose up --build` (no PowerShell:
-> `$env:DB_PORT=5433; $env:API_PORT=3001; $env:WEB_PORT=8081; docker compose up --build`).
+> **Porta ocupada?** Se já existir algo usando 3000 ou 8080, troque a porta na hora de subir:
+> `API_PORT=3001 WEB_PORT=8081 docker compose up --build` (no PowerShell:
+> `$env:API_PORT=3001; $env:WEB_PORT=8081; docker compose up --build`). O banco não ocupa porta da
+> máquina: só a API o acessa, pela rede interna do Docker.
 
 ## Como rodar para desenvolvimento
 
@@ -93,8 +94,8 @@ banco do próprio compose.
 # 1. Instale as dependências dos dois apps (npm workspaces)
 npm install
 
-# 2. Suba só o banco
-docker compose up -d db
+# 2. Suba só o banco, com a porta 5432 publicada na máquina
+npm run db:up
 
 # 3. Crie o .env da API a partir do exemplo
 cp apps/api/.env.example apps/api/.env          # PowerShell: Copy-Item apps/api/.env.example apps/api/.env
@@ -107,6 +108,11 @@ npm run db:seed
 npm run dev:api     # API em http://localhost:3000 (Swagger em /docs)
 npm run dev:web     # Front em http://localhost:5173 (o Vite repassa /api para a API)
 ```
+
+Se a 5432 já estiver em uso, rode `DB_PORT=5433 npm run db:up` (no PowerShell:
+`$env:DB_PORT=5433; npm run db:up`) e ajuste a porta em `DATABASE_URL`, no `apps/api/.env`. Para os
+testes e2e, ajuste também `TEST_DATABASE_URL`. Um `docker compose up` sem o arquivo de
+desenvolvimento recria o banco sem a porta; os dados continuam no volume.
 
 Scripts úteis na raiz: `npm run lint`, `npm run typecheck`, `npm run build`, `npm run format`.
 
@@ -124,7 +130,7 @@ São **225 testes automatizados** em três níveis:
 | Front-end (71)        | `npm run test -w apps/web` | Cliente HTTP, formulários (validação e erros da API), reserva, cadastro em lote, select com busca, painéis e componentes                          |
 
 Os testes e2e precisam de um PostgreSQL acessível em `localhost:5432` (usuário/senha `postgres`).
-Com o banco do compose no ar (`docker compose up -d db`), basta rodar `npm run test:e2e`: o banco
+Com o banco do compose no ar (`npm run db:up`), basta rodar `npm run test:e2e`: o banco
 `petzin_test` é criado e migrado automaticamente, sem tocar nos dados de desenvolvimento. Para usar
 outro servidor, defina `TEST_DATABASE_URL`.
 
@@ -262,5 +268,6 @@ petzin/
 ├── docs/
 │   ├── ANALISE.md                    # Análise e modelagem
 │   └── DECISOES.md                   # Decisões técnicas (ADRs)
-└── docker-compose.yml
+├── docker-compose.yml                # Stack completa
+└── docker-compose.dev.yml            # Publica a porta do banco (desenvolvimento)
 ```
