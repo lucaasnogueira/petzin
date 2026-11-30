@@ -3,8 +3,8 @@ import { phaseLabels } from '@/lib/labels';
 import { Badge } from '../ui/Badge';
 
 const tones = {
-  UPCOMING: 'info',
-  IN_PROGRESS: 'success',
+  UPCOMING: 'warning',
+  IN_PROGRESS: 'info',
   FINISHED: 'neutral',
   CANCELLED: 'danger',
 } as const;

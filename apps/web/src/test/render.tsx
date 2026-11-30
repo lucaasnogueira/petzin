@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router';
 import { ConfirmProvider } from '@/components/ui/ConfirmProvider';
 import { ToastProvider } from '@/components/ui/ToastProvider';
+import { WorkspaceProvider } from '@/features/workspace/WorkspaceProvider';
 
 /** Renderiza com os mesmos providers da aplicação, sem retries e com cache isolado por teste. */
 export function renderWithProviders(ui: ReactElement, { route = '/' } = {}) {
@@ -14,7 +15,9 @@ export function renderWithProviders(ui: ReactElement, { route = '/' } = {}) {
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
         <ConfirmProvider>
-          <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+          <MemoryRouter initialEntries={[route]}>
+            <WorkspaceProvider>{ui}</WorkspaceProvider>
+          </MemoryRouter>
         </ConfirmProvider>
       </ToastProvider>
     </QueryClientProvider>,

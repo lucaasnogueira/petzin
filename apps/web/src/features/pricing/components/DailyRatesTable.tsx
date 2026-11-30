@@ -23,7 +23,7 @@ export function DailyRatesTable({ rates }: { rates: DailyRate[] }) {
       hideHeader: true,
       render: (rate) => {
         if (rate.id === currentId) return <Badge tone="success">Atual</Badge>;
-        return rate.validFrom > today && <Badge tone="info">Agendada</Badge>;
+        return rate.validFrom > today && <Badge tone="warning">Agendada</Badge>;
       },
     },
   ];

@@ -1,12 +1,14 @@
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
-import type { Owner } from '@/api/types';
+import { Combobox } from '@/components/ui/Combobox';
 import { FieldShell } from '@/components/ui/FieldShell';
-import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { IconButton } from '@/components/ui/IconButton';
+import { InitialsAvatar } from '@/components/ui/InitialsAvatar';
+import { useWorkspace } from '@/features/workspace/workspace-context';
 import { formatPhone } from '@/lib/format';
-import { useOwner, useOwners } from '../queries';
+import { useOwnerOptions } from '../queries';
 import './OwnerPicker.css';
-
-const MAX_OPTIONS = 50;
+import { SelectedOwner } from './SelectedOwner';
 
 interface OwnerPickerProps {
   value?: number;
@@ -14,52 +16,56 @@ interface OwnerPickerProps {
   error?: string;
 }
 
-/** Busca + seleção de tutor; usado no cadastro de pet e na nova reserva. */
+/** Busca, seleção e criação de tutor em um campo só; usado no pet e na reserva. */
 export function OwnerPicker({ value, onChange, error }: OwnerPickerProps) {
-  const [search, setSearch] = useState('');
-  const debouncedSearch = useDebouncedValue(search);
-  const owners = useOwners({ search: debouncedSearch, pageSize: MAX_OPTIONS });
-  const selected = useOwner(value);
+  const { open } = useWorkspace();
+  const [changing, setChanging] = useState(false);
+  const { items, remote } = useOwnerOptions();
 
-  const found: Owner[] = owners.data?.data ?? [];
-  // O tutor escolhido continua na lista mesmo fora do filtro; senão o select ficaria em branco.
-  const options =
-    selected.data && !found.some(({ id }) => id === selected.data.id)
-      ? [selected.data, ...found]
-      : found;
+  /** O novo tutor já volta selecionado; o texto da busca vira o nome dele. */
+  const createOwner = (name = '') =>
+    open({ type: 'new-owner', name, onCreated: (owner) => onChange(owner.id) });
 
   return (
-    <FieldShell
-      label="Tutor"
-      required
-      error={error}
-      hint={owners.isFetching ? 'Buscando...' : undefined}
-    >
-      {(control) => (
-        <div className="owner-picker">
-          <input
-            type="search"
-            className="input"
-            placeholder="Filtrar por nome ou telefone"
-            aria-label="Filtrar tutores"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
+    <FieldShell label="Tutor" required error={error}>
+      {(control) =>
+        value !== undefined ? (
+          <SelectedOwner
+            id={control.id}
+            ownerId={value}
+            onChange={() => {
+              setChanging(true);
+              onChange(undefined);
+            }}
           />
-          <select
-            className="input"
-            {...control}
-            value={value ?? ''}
-            onChange={(event) => onChange(Number(event.target.value) || undefined)}
-          >
-            <option value="">Selecione o tutor</option>
-            {options.map((owner) => (
-              <option key={owner.id} value={owner.id}>
-                {owner.name} · {formatPhone(owner.phone)}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
+        ) : (
+          <div className="owner-picker">
+            <Combobox
+              {...control}
+              value=""
+              autoFocus={changing}
+              placeholder="Busque por nome ou telefone"
+              options={items.map((owner) => ({
+                value: String(owner.id),
+                label: owner.name,
+                description: formatPhone(owner.phone),
+                media: <InitialsAvatar name={owner.name} />,
+              }))}
+              onChange={(id) => onChange(Number(id))}
+              remote={remote}
+              create={{
+                label: (text) => (text ? `Cadastrar "${text}"` : 'Cadastrar novo tutor'),
+                description: 'Volta para cá já selecionado',
+                always: true,
+                onCreate: createOwner,
+              }}
+            />
+            <IconButton label="Novo tutor" variant="outline" onClick={() => createOwner()}>
+              <Plus size={20} />
+            </IconButton>
+          </div>
+        )
+      }
     </FieldShell>
   );
 }

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import type { OwnerDetail } from '@/api/types';
+import type { Owner, OwnerDetail } from '@/api/types';
 import { Button } from '@/components/ui/Button';
 import { ErrorAlert } from '@/components/ui/ErrorAlert';
 import { Form, FormActions, FormRow } from '@/components/ui/Form';
@@ -8,49 +8,65 @@ import { TextField } from '@/components/ui/TextField';
 import { useToast } from '@/components/ui/toast-context';
 import { applyApiFieldErrors } from '@/lib/form-errors';
 import { formatPhone } from '@/lib/format';
-import { ownerSchema, type OwnerFormInput, type OwnerFormOutput } from '../owner.schema';
-import { useSaveOwner } from '../queries';
+import {
+  emptyFamilyPet,
+  familySchema,
+  type FamilyFormInput,
+  type FamilyFormOutput,
+} from '../family.schema';
+import { PetsNotSavedError, useSaveFamily } from '../use-save-family';
+import { FamilyPets } from './FamilyPets';
 
 interface OwnerFormProps {
   /** Ausente no cadastro; presente na edição. */
-  owner?: OwnerDetail;
+  owner?: Owner;
+  initialName?: string;
   onSaved: (owner: OwnerDetail) => void;
+  /** Quando informado, oferece cadastrar e já seguir para a reserva. */
+  onSavedToReserve?: (owner: OwnerDetail) => void;
 }
 
-export function OwnerForm({ owner, onSaved }: OwnerFormProps) {
+export function OwnerForm({ owner, initialName, onSaved, onSavedToReserve }: OwnerFormProps) {
   const notify = useToast();
-  const save = useSaveOwner(owner?.id);
+  const save = useSaveFamily(owner?.id);
+  const form = useForm<FamilyFormInput, unknown, FamilyFormOutput>({
+    resolver: zodResolver(familySchema),
+    defaultValues: {
+      name: owner?.name ?? initialName ?? '',
+      phone: owner ? formatPhone(owner.phone) : '',
+      email: owner?.email ?? '',
+      pets: owner ? [] : [emptyFamilyPet],
+    },
+  });
   const {
     register,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors },
-  } = useForm<OwnerFormInput, unknown, OwnerFormOutput>({
-    resolver: zodResolver(ownerSchema),
-    defaultValues: {
-      name: owner?.name ?? '',
-      phone: owner ? formatPhone(owner.phone) : '',
-      email: owner?.email ?? '',
-    },
-  });
+  } = form;
 
   const hasFieldErrors = Object.keys(errors).length > 0;
 
-  const onSubmit = handleSubmit((values) =>
-    save.mutate(
-      { ...values, email: values.email || null },
-      {
-        onSuccess: (saved) => {
-          notify(owner ? 'Tutor atualizado.' : 'Tutor cadastrado.');
-          onSaved(saved);
+  const submit = (onSuccess: (owner: OwnerDetail) => void) =>
+    handleSubmit(({ pets, ...values }) =>
+      save.mutate(
+        { owner: { ...values, email: values.email || null }, pets },
+        {
+          onSuccess: (saved) => {
+            notify(owner ? 'Tutor atualizado.' : 'Tutor cadastrado.');
+            onSuccess(saved);
+          },
+          onError: (error) => {
+            if (error instanceof PetsNotSavedError) setValue('pets', error.pending);
+            else applyApiFieldErrors(error, setError, ['name', 'phone', 'email']);
+          },
         },
-        onError: (error) => applyApiFieldErrors(error, setError, ['name', 'phone', 'email']),
-      },
-    ),
-  );
+      ),
+    );
 
   return (
-    <Form onSubmit={onSubmit}>
+    <Form onSubmit={submit(onSaved)}>
       <TextField
         label="Nome"
         required
@@ -74,8 +90,18 @@ export function OwnerForm({ owner, onSaved }: OwnerFormProps) {
           error={errors.email?.message}
         />
       </FormRow>
+      {!owner && <FamilyPets form={form} />}
       {!hasFieldErrors && <ErrorAlert error={save.error} />}
       <FormActions>
+        {onSavedToReserve && (
+          <Button
+            variant="secondary"
+            disabled={save.isPending}
+            onClick={() => void submit(onSavedToReserve)()}
+          >
+            Cadastrar e reservar
+          </Button>
+        )}
         <Button type="submit" loading={save.isPending}>
           {owner ? 'Salvar alterações' : 'Cadastrar tutor'}
         </Button>

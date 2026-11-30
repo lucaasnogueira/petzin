@@ -1,14 +1,27 @@
 .page-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
   gap: var(--space-4);
   flex-wrap: wrap;
 }
 
+.page-header__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.page-header__title > div {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .page-header h1 {
-  font-size: 1.75rem;
-  letter-spacing: -0.01em;
+  font-size: clamp(1.7rem, 4vw, 2.1rem);
 }
 
 .page-header__actions {

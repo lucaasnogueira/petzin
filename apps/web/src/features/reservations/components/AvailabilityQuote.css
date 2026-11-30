@@ -1,33 +1,41 @@
 .quote {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-4);
-  padding: var(--space-4);
-  border-radius: var(--radius);
-  border: 1px solid;
-}
-
-.quote > div {
-  display: grid;
   gap: 2px;
 }
 
-.quote--ok {
-  background: var(--color-primary-soft);
-  border-color: #bfdcd2;
-}
-
-.quote--full {
-  background: var(--color-danger-soft);
-  border-color: #efc4c4;
-}
-
-.quote__label {
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
-}
-
 .quote__total {
-  font-size: 1.5rem;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-display);
+  font-size: 2.7rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--color-accent);
+}
+
+.quote__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  color: var(--color-on-primary-muted);
+}
+
+.quote__status {
+  font-weight: 600;
+  color: #fff;
+}
+
+.quote--full .quote__status {
+  justify-self: start;
+  margin-bottom: var(--space-1);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.quote--full .quote__total {
+  color: var(--color-on-primary-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 3px;
 }

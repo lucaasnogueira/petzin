@@ -1,61 +1,126 @@
 .occupancy-chart {
   margin: 0;
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .occupancy-chart__bars {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: var(--space-2);
-  height: 200px;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(3px, 0.8vw, 10px);
 }
 
 .occupancy-chart__column {
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: var(--space-1);
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
   text-align: center;
-  min-width: 0;
+  cursor: pointer;
+}
+
+.occupancy-chart__column:disabled {
+  cursor: not-allowed;
 }
 
 .occupancy-chart__value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.occupancy-chart__column--empty .occupancy-chart__value {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+/* De baixo para cima: uma célula por canil. */
+.occupancy-chart__track {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  height: 210px;
+}
+
+.occupancy-chart__cell {
+  flex: 1;
+  min-height: 0;
+  border-radius: 3px;
+  background: var(--color-neutral-soft);
+  transition: background 0.2s;
+}
+
+.occupancy-chart__column:hover:enabled .occupancy-chart__cell {
+  background: var(--color-border-strong);
+}
+
+.occupancy-chart__bars .occupancy-chart__column .occupancy-chart__cell.is-occupied {
+  background: var(--level-color);
+}
+
+.occupancy-chart__column--ok,
+.occupancy-chart__key--ok {
+  --level-color: var(--color-primary);
+}
+
+.occupancy-chart__column--high,
+.occupancy-chart__key--high {
+  --level-color: var(--color-warning-fill);
+}
+
+.occupancy-chart__column--full,
+.occupancy-chart__key--full {
+  --level-color: var(--color-danger);
+}
+
+.occupancy-chart__day {
+  display: grid;
   font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.occupancy-chart__day strong {
+  color: var(--color-text);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.occupancy-chart__track {
-  position: relative;
-  background: var(--color-surface-muted);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
+.occupancy-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
 }
 
-.occupancy-chart__bar {
-  position: absolute;
-  inset: auto 0 0;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  transition: height 0.3s;
+.occupancy-chart__key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.occupancy-chart__bar--ok {
-  background: var(--color-primary);
+.occupancy-chart__key::before {
+  content: '';
+  width: 14px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--level-color);
 }
 
-.occupancy-chart__bar--high {
-  background: var(--color-accent);
-}
+@media (max-width: 640px) {
+  .occupancy-chart__month {
+    display: none;
+  }
 
-.occupancy-chart__bar--full {
-  background: var(--color-danger);
-}
+  .occupancy-chart__day {
+    font-size: 0.68rem;
+  }
 
-.occupancy-chart__day {
-  font-size: 0.7rem;
-  color: var(--color-text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  .occupancy-chart__value {
+    font-size: 0.8rem;
+  }
 }

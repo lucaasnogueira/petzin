@@ -11,10 +11,7 @@ export const ownerSchema = z.object({
     .string()
     .trim()
     .max(160, 'Use no máximo 160 caracteres')
-    .refine(
-      (value) => value === '' || z.string().email().safeParse(value).success,
-      'E-mail inválido',
-    ),
+    .refine((value) => value === '' || z.email().safeParse(value).success, 'E-mail inválido'),
 });
 
 export type OwnerFormInput = z.input<typeof ownerSchema>;

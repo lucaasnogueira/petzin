@@ -7,7 +7,13 @@ export const queryKeys = {
     all: ['owners'] as const,
     lists: ['owners', 'list'] as const,
     list: (params: object) => ['owners', 'list', params] as const,
+    options: (params: object) => ['owners', 'list', 'options', params] as const,
     detail: (id: number) => ['owners', 'detail', id] as const,
+  },
+  breeds: {
+    all: ['breeds'] as const,
+    list: (params: object) => ['breeds', 'list', params] as const,
+    options: (params: object) => ['breeds', 'options', params] as const,
   },
   pets: {
     all: ['pets'] as const,
@@ -20,6 +26,7 @@ export const queryKeys = {
   reservations: {
     all: ['reservations'] as const,
     list: (params: object) => ['reservations', 'list', params] as const,
+    detail: (id: number) => ['reservations', 'detail', id] as const,
   },
   availability: {
     all: ['availability'] as const,

@@ -1,0 +1,81 @@
+.health-form {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+}
+
+.health-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.health-types label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px 0 10px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.health-types label:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.health-types label:has(:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.health-types label:has(:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.health-types input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.health-form__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px auto;
+  align-items: start;
+  gap: var(--space-3);
+}
+
+/* Alinha o botão aos campos, que têm rótulo em cima. */
+.health-form__row > .btn {
+  margin-top: calc(0.875rem * 1.5 + 6px);
+}
+
+@container profile (max-width: 900px) {
+  .health-form__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .health-form__row > .field:first-child {
+    grid-column: 1 / -1;
+  }
+}

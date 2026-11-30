@@ -3,6 +3,8 @@ import type { Reservation } from '@/api/types';
 export interface TodayStays {
   checkIns: Reservation[];
   checkOuts: Reservation[];
+  /** Quem dorme no hotel nesta noite. */
+  hosted: Reservation[];
   hostedPets: number;
 }
 
@@ -13,6 +15,7 @@ export function summarizeStays(reservations: Reservation[], today: string): Toda
   return {
     checkIns: confirmed.filter(({ checkIn }) => checkIn === today),
     checkOuts: confirmed.filter(({ checkOut }) => checkOut === today),
+    hosted,
     hostedPets: hosted.reduce((total, { pets }) => total + pets.length, 0),
   };
 }

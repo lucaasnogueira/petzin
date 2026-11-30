@@ -1,43 +1,61 @@
 :root {
-  --color-bg: #f6f3ec;
+  /* Superfícies e texto */
+  --color-bg: #f3f4f9;
   --color-surface: #ffffff;
-  --color-surface-muted: #faf8f3;
-  --color-border: #e6e0d3;
-  --color-text: #22302b;
-  --color-text-muted: #6b7570;
-  --color-primary: #1f6f5c;
-  --color-primary-hover: #185a4a;
-  --color-primary-soft: #e3f1ec;
-  --color-accent: #e09a3e;
-  --color-info: #2f6db3;
-  --color-info-soft: #e7f0fa;
-  --color-success: #2e7d4f;
-  --color-success-soft: #e5f4ea;
-  --color-warning: #b26a00;
-  --color-warning-soft: #fdf2df;
-  --color-danger: #b83a3a;
-  --color-danger-soft: #fbeaea;
+  --color-surface-muted: #f6f7fb;
+  --color-neutral-soft: #eceef6;
+  --color-border: #e2e5f0;
+  --color-border-strong: #c9cee0;
+  --color-text: #161b33;
+  --color-text-muted: #5b6280;
 
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 14px;
-  --shadow: 0 1px 2px rgb(34 48 43 / 6%), 0 4px 16px rgb(34 48 43 / 5%);
+  /* Marca: azul-cobalto com o amarelo de bola de tênis */
+  --color-primary: #2f4bd8;
+  --color-primary-hover: #2239b4;
+  --color-primary-deep: #1b2a80;
+  --color-primary-soft: #e8ecfd;
+  --color-on-primary-muted: #d5dcff;
+  --color-accent: #e1f04c;
+  --color-accent-hover: #d3e432;
+
+  /* Estados */
+  --color-info: #2a44c4;
+  --color-info-soft: #e8ecfd;
+  --color-success: #17724a;
+  --color-success-soft: #dff5e9;
+  --color-warning: #8f5200;
+  --color-warning-soft: #fdf0d9;
+  --color-warning-fill: #e8930c;
+  --color-danger: #c22f3d;
+  --color-danger-hover: #a02330;
+  --color-danger-soft: #fdeaec;
+
+  /* Espécies */
+  --color-dog: #8a4b00;
+  --color-dog-soft: #ffe9c7;
+  --color-cat: #a42a63;
+  --color-cat-soft: #fde2ee;
+  --color-other: #0b6b6b;
+  --color-other-soft: #d6f3f1;
+
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --shadow: 0 1px 2px rgb(22 27 51 / 4%), 0 6px 20px rgb(22 27 51 / 4%);
+  --shadow-lg: 0 24px 64px rgb(22 27 51 / 24%);
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
+  --control-height: 42px;
+  --tabbar-height: 64px;
 
-  font-family:
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    'Helvetica Neue',
-    Arial,
-    sans-serif;
+  --font-body: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', var(--font-body);
+
+  font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.5;
   color: var(--color-text);

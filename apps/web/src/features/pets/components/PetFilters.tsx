@@ -1,8 +1,7 @@
 import type { Species } from '@/api/types';
+import { SpeciesSelect } from '@/components/domain/SpeciesSelect';
 import { FilterBar } from '@/components/ui/FilterBar';
-import { LabelOptions } from '@/components/ui/LabelOptions';
 import { SearchInput } from '@/components/ui/SearchInput';
-import { speciesLabels } from '@/lib/labels';
 
 export interface PetFiltersValue {
   search: string;
@@ -24,15 +23,15 @@ export function PetFilters({ value, onChange }: PetFiltersProps) {
         value={value.search}
         onChange={(search) => onChange({ search })}
       />
-      <select
-        className="input input--inline"
-        aria-label="Filtrar por espécie"
-        value={value.species}
-        onChange={(event) => onChange({ species: event.target.value as Species | '' })}
-      >
-        <option value="">Todas as espécies</option>
-        <LabelOptions labels={speciesLabels} />
-      </select>
+      <div className="filters__select">
+        <SpeciesSelect
+          aria-label="Filtrar por espécie"
+          placeholder="Todas as espécies"
+          clearable
+          value={value.species}
+          onChange={(species) => onChange({ species })}
+        />
+      </div>
     </FilterBar>
   );
 }

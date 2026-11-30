@@ -1,0 +1,115 @@
+.drawer {
+  --drawer-header-height: 60px;
+
+  position: fixed;
+  inset: 0;
+  width: min(680px, calc(100% - 32px));
+  max-width: none;
+  /* Formulários têm a altura do conteúdo. */
+  height: fit-content;
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.drawer[open] {
+  display: flex;
+  flex-direction: column;
+  animation: drawer-pop 0.2s cubic-bezier(0.2, 1.1, 0.4, 1);
+}
+
+@keyframes drawer-pop {
+  from {
+    transform: translateY(14px) scale(0.97);
+    opacity: 0;
+  }
+}
+
+.drawer::backdrop {
+  background: rgb(22 27 51 / 45%);
+}
+
+/* Detalhes e reserva: altura fixa, com o cartão ao lado do fluxo. */
+.drawer--lg,
+.drawer--wide {
+  height: var(--panel-height);
+}
+
+.drawer--lg {
+  --panel-height: min(760px, calc(100dvh - 48px));
+
+  width: min(1080px, calc(100% - 48px));
+}
+
+.drawer--wide {
+  --panel-height: min(900px, calc(100dvh - 48px));
+
+  width: min(1200px, calc(100% - 48px));
+}
+
+.drawer__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-shrink: 0;
+  min-height: var(--drawer-header-height);
+  padding: 0 var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.drawer__header h2 {
+  flex: 1;
+  font-size: 1.35rem;
+}
+
+.drawer__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.drawer__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.drawer__body.drawer__body--flush {
+  padding: 0;
+}
+
+/* Carregando ou com erro, o conteúdo ainda precisa de respiro. */
+.drawer__body--flush > :is(.spinner, .alert) {
+  margin: var(--space-5);
+}
+
+@media (max-width: 860px) {
+  .drawer__header {
+    padding: 0 var(--space-4);
+  }
+
+  .drawer__body {
+    padding: var(--space-4);
+  }
+
+  .drawer--lg,
+  .drawer--wide {
+    --panel-height: 100dvh;
+
+    width: 100%;
+    max-height: none;
+    border-radius: 0;
+  }
+}

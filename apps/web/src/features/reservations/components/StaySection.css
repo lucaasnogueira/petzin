@@ -1,0 +1,39 @@
+.stay-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.night-stepper {
+  display: grid;
+  grid-template-columns: auto 74px auto;
+  align-items: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.night-stepper strong {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.night-stepper .icon-button {
+  width: 40px;
+  height: calc(var(--control-height) - 2px);
+}
+
+@container booking (max-width: 560px) {
+  .stay-fields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .stay-fields .field:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .night-stepper {
+    grid-template-columns: auto 1fr auto;
+  }
+}

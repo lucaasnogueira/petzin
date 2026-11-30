@@ -1,0 +1,75 @@
+.kennel-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: var(--space-3) var(--space-2);
+  justify-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kennel-choice {
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+
+.kennel-choice:hover:not(.is-taken) {
+  transform: translateY(-3px);
+}
+
+.kennel-choice input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.kennel-choice:has(:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: 31px 31px 10px 10px;
+}
+
+.kennel-choice.is-taken {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.kennel-choice.is-chosen .kennel-door {
+  background: var(--color-primary);
+  color: var(--color-accent);
+}
+
+/* "Automático" ocupa a largura de duas portas. */
+.kennel-choice--auto {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: var(--color-surface-muted);
+}
+
+.kennel-choice--auto.is-chosen {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.kennel-choice--auto:hover:not(.is-taken) {
+  transform: none;
+}
+
+.kennel-choice--auto svg {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.kennel-choice--auto span {
+  display: grid;
+  line-height: 1.3;
+}

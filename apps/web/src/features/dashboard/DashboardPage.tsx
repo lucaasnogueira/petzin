@@ -1,13 +1,11 @@
-import { CalendarPlus } from 'lucide-react';
-import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Card } from '@/components/ui/Card';
-import { PageHeader } from '@/components/ui/PageHeader';
 import { QueryState } from '@/components/ui/QueryState';
 import { hotelToday } from '@/lib/dates';
-import { formatDate } from '@/lib/format';
-import { DashboardStats } from './components/DashboardStats';
+import { DashboardHero } from './components/DashboardHero';
+import { KennelMapCard } from './components/KennelMapCard';
 import { MovementList } from './components/MovementList';
 import { OccupancyChart } from './components/OccupancyChart';
+import { UpcomingCard } from './components/UpcomingCard';
 import { OCCUPANCY_DAYS, useTodayStays, useUpcomingOccupancy } from './queries';
 
 export function DashboardPage() {
@@ -17,21 +15,9 @@ export function DashboardPage() {
 
   return (
     <>
-      <PageHeader
-        title="Painel"
-        subtitle={`Hoje, ${formatDate(today)}`}
-        actions={
-          <ButtonLink to="/reservations/new" icon={<CalendarPlus size={16} aria-hidden />}>
-            Nova reserva
-          </ButtonLink>
-        }
-      />
+      <DashboardHero today={today} occupancy={occupancy.data} stays={stays.data} />
 
-      <DashboardStats occupancy={occupancy.data} stays={stays.data} />
-
-      <Card title={`Ocupação nos próximos ${OCCUPANCY_DAYS} dias`}>
-        <QueryState query={occupancy}>{(data) => <OccupancyChart occupancy={data} />}</QueryState>
-      </Card>
+      <KennelMapCard hosted={stays.data?.hosted ?? []} />
 
       <div className="grid grid--2">
         <Card title="Entradas de hoje">
@@ -49,6 +35,12 @@ export function DashboardPage() {
           </QueryState>
         </Card>
       </div>
+
+      <UpcomingCard />
+
+      <Card title={`Ocupação nos próximos ${OCCUPANCY_DAYS} dias`}>
+        <QueryState query={occupancy}>{(data) => <OccupancyChart occupancy={data} />}</QueryState>
+      </Card>
     </>
   );
 }

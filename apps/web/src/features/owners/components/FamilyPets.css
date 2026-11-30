@@ -1,0 +1,32 @@
+.family-pets {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.family-pets__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.family-pets__row .field__error {
+  grid-column: 1 / -1;
+}
+
+/* A ação fica alinhada aos campos. */
+.family-pets > .btn {
+  justify-self: start;
+}
+
+@media (max-width: 560px) {
+  .family-pets__row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .family-pets__row > :first-child {
+    grid-column: 1 / -1;
+  }
+}

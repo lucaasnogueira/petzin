@@ -44,6 +44,7 @@ export class ApiError extends Error {
 }
 
 const API_BASE = '/api/v1';
+const GATEWAY_ERRORS = [502, 503, 504];
 
 type QueryValue = string | number | boolean | undefined | null;
 
@@ -93,6 +94,16 @@ export async function http<T>(path: string, options: RequestOptions = {}): Promi
 function toProblem(payload: unknown, response: Response): ProblemDetails {
   if (payload && typeof payload === 'object' && 'code' in payload && 'detail' in payload) {
     return payload as ProblemDetails;
+  }
+  // O proxy respondeu no lugar da API.
+  if (GATEWAY_ERRORS.includes(response.status)) {
+    return {
+      type: 'about:blank',
+      title: 'Sistema indisponível',
+      status: response.status,
+      code: 'API_UNAVAILABLE',
+      detail: 'O sistema está fora do ar no momento. Tente de novo em alguns instantes.',
+    };
   }
   return {
     type: 'about:blank',

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import './Badge.css';
 
 interface BadgeProps {
-  tone?: 'neutral' | 'success' | 'info' | 'danger';
+  tone?: 'neutral' | 'success' | 'info' | 'warning' | 'danger';
   children: ReactNode;
 }
 

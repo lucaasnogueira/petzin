@@ -16,6 +16,7 @@ describe('summarizeStays', () => {
     expect(summarizeStays([arriving, leaving, staying, cancelled], '2030-06-10')).toEqual({
       checkIns: [arriving],
       checkOuts: [leaving],
+      hosted: [arriving, staying],
       // Dois pets em cada reserva; quem sai hoje não dorme no hotel.
       hostedPets: 4,
     });

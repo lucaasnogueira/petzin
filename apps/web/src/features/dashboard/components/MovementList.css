@@ -3,27 +3,29 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-2);
 }
 
-.movement-list li {
+.movement-list button {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--color-border);
+  width: 100%;
+  padding: var(--space-3) var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.movement-list li:last-child {
-  border-bottom: 0;
+.movement-list button:hover {
+  background: var(--color-surface-muted);
 }
 
-.movement-list__kennel {
-  font-size: 0.8rem;
-  font-weight: 700;
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-  padding: 2px 8px;
-  border-radius: var(--radius-sm);
+.movement-list__guest {
+  display: grid;
+  line-height: 1.35;
 }

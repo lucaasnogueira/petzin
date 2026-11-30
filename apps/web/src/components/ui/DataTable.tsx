@@ -16,10 +16,11 @@ interface DataTableProps<T> {
   isMuted?: (row: T) => boolean;
 }
 
+/** Os `role`s explícitos preservam a tabela para leitores de tela no layout em blocos do celular. */
 export function DataTable<T extends { id: number }>({ columns, rows, isMuted }: DataTableProps<T>) {
   return (
     <div className="table-wrapper">
-      <table className="table">
+      <table className="table" role="table">
         <thead>
           <tr>
             {columns.map(({ key, header, hideHeader, align }) => (
@@ -31,10 +32,10 @@ export function DataTable<T extends { id: number }>({ columns, rows, isMuted }: 
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id} className={isMuted?.(row) ? 'row--muted' : undefined}>
-              {columns.map(({ key, align, render }) => (
-                <td key={key} className={align}>
-                  {render(row)}
+            <tr key={row.id} role="row" className={isMuted?.(row) ? 'row--muted' : undefined}>
+              {columns.map(({ key, header, hideHeader, align, render }) => (
+                <td key={key} role="cell" className={align} data-label={hideHeader ? '' : header}>
+                  <div>{render(row)}</div>
                 </td>
               ))}
             </tr>

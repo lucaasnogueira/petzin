@@ -17,21 +17,20 @@ export function AvailabilityQuote({
 
   return (
     <div className={`quote quote--${data.available ? 'ok' : 'full'}`} aria-live="polite">
-      <div>
-        <span className="quote__label">Vagas no período</span>
-        <strong>
-          {data.available
-            ? `${data.availableKennelsCount} de ${data.totalKennels} canis livres`
-            : 'Hotel lotado nessas datas'}
-        </strong>
-      </div>
-      <div>
-        <span className="quote__label">
+      <span className="quote__status">
+        {data.available
+          ? `${data.availableKennelsCount} de ${data.totalKennels} canis livres`
+          : 'Hotel lotado nessas datas'}
+      </span>
+      <strong key={data.estimatedTotal} className="quote__total ticket__stamp">
+        {formatMoney(data.estimatedTotal)}
+      </strong>
+      <span className="quote__row small">
+        <span>
           {pluralize(data.nights, 'diária', 'diárias')} × {formatMoney(data.dailyRate)}
         </span>
-        <strong className="quote__total">{formatMoney(data.estimatedTotal)}</strong>
-        <span className="muted small">valor por canil, independente de 1 ou 2 pets</span>
-      </div>
+        <span>1 ou 2 pets, mesmo valor</span>
+      </span>
     </div>
   );
 }

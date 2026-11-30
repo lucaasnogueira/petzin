@@ -6,6 +6,7 @@ import { ReservationForm } from './components/ReservationForm';
 export function NewReservationPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const petId = Number(searchParams.get('petId'));
 
   return (
     <>
@@ -16,7 +17,7 @@ export function NewReservationPage() {
       />
       <ReservationForm
         initialOwnerId={Number(searchParams.get('ownerId')) || undefined}
-        initialPetId={Number(searchParams.get('petId')) || undefined}
+        initialPetIds={petId ? [petId] : undefined}
         onCreated={(reservation) => void navigate(`/owners/${reservation.owner.id}`)}
       />
     </>

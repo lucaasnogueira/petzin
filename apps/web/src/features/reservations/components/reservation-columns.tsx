@@ -1,15 +1,20 @@
-import { Link } from 'react-router';
 import type { Reservation } from '@/api/types';
+import { KennelDoor } from '@/components/domain/KennelDoor';
 import { PhaseBadge } from '@/components/domain/PhaseBadge';
 import type { Column } from '@/components/ui/DataTable';
+import { PanelLink } from '@/features/workspace/PanelLink';
 import { formatDate, formatMoney, pluralize } from '@/lib/format';
-import { CancelReservationButton } from './CancelReservationButton';
+import { ReservationRowActions } from './ReservationRowActions';
 import { ReservationPets } from './ReservationPets';
 
 export const ownerColumn: Column<Reservation> = {
   key: 'owner',
   header: 'Tutor',
-  render: ({ owner }) => <Link to={`/owners/${owner.id}`}>{owner.name}</Link>,
+  render: ({ owner }) => (
+    <PanelLink type="owner" id={owner.id}>
+      {owner.name}
+    </PanelLink>
+  ),
 };
 
 export const reservationColumns: Array<Column<Reservation>> = [
@@ -30,7 +35,7 @@ export const reservationColumns: Array<Column<Reservation>> = [
     render: (reservation) => <ReservationPets reservation={reservation} />,
   },
   ownerColumn,
-  { key: 'kennel', header: 'Canil', render: ({ kennel }) => kennel.number },
+  { key: 'kennel', header: 'Canil', render: ({ kennel }) => <KennelDoor number={kennel.number} /> },
   {
     key: 'total',
     header: 'Valor',
@@ -42,7 +47,6 @@ export const reservationColumns: Array<Column<Reservation>> = [
     key: 'actions',
     header: 'Ações',
     hideHeader: true,
-    render: (reservation) =>
-      reservation.phase === 'UPCOMING' && <CancelReservationButton reservation={reservation} />,
+    render: (reservation) => <ReservationRowActions reservation={reservation} />,
   },
 ];

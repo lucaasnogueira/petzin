@@ -19,6 +19,7 @@ export interface ReservationsQuery extends PageQuery {
 export const reservationsApi = {
   list: (query: ReservationsQuery) =>
     http<Page<Reservation>>('/reservations', { query: { ...query } }),
+  get: (id: number) => http<Reservation>(`/reservations/${id}`),
   create: (input: ReservationInput) =>
     http<Reservation>('/reservations', { method: 'POST', body: input }),
   cancel: (id: number) => http<Reservation>(`/reservations/${id}/cancel`, { method: 'PATCH' }),

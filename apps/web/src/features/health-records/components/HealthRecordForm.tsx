@@ -1,18 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { HeartPulse } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/Button';
 import { ErrorAlert } from '@/components/ui/ErrorAlert';
-import { Form } from '@/components/ui/Form';
-import { LabelOptions } from '@/components/ui/LabelOptions';
-import { SelectField } from '@/components/ui/SelectField';
 import { TextField } from '@/components/ui/TextField';
 import { useToast } from '@/components/ui/toast-context';
 import { hotelToday } from '@/lib/dates';
 import { applyApiFieldErrors } from '@/lib/form-errors';
-import { healthRecordLabels } from '@/lib/labels';
 import { healthRecordSchema, type HealthRecordFormValues } from '../health-record.schema';
 import { useCreateHealthRecord } from '../queries';
+import './HealthRecordForm.css';
+import { HealthTypePicker } from './HealthTypePicker';
 
 export function HealthRecordForm({ petId }: { petId: number }) {
   const notify = useToast();
@@ -44,31 +42,27 @@ export function HealthRecordForm({ petId }: { petId: number }) {
 
   return (
     <>
-      <Form onSubmit={onSubmit} layout="inline">
-        <SelectField label="Tipo" {...register('type')} error={errors.type?.message}>
-          <LabelOptions labels={healthRecordLabels} />
-        </SelectField>
-        <TextField
-          label="Descrição"
-          placeholder="Ex.: V10 — reforço anual"
-          {...register('description')}
-          error={errors.description?.message}
-        />
-        <TextField
-          label="Data"
-          type="date"
-          max={today}
-          {...register('recordedAt')}
-          error={errors.recordedAt?.message}
-        />
-        <Button
-          type="submit"
-          loading={create.isPending}
-          icon={<HeartPulse size={16} aria-hidden />}
-        >
-          Registrar
-        </Button>
-      </Form>
+      <form noValidate className="health-form" onSubmit={(event) => void onSubmit(event)}>
+        <HealthTypePicker registration={register('type')} />
+        <div className="health-form__row">
+          <TextField
+            label="Descrição"
+            placeholder="Ex.: V10 — reforço anual"
+            {...register('description')}
+            error={errors.description?.message}
+          />
+          <TextField
+            label="Data"
+            type="date"
+            max={today}
+            {...register('recordedAt')}
+            error={errors.recordedAt?.message}
+          />
+          <Button type="submit" loading={create.isPending} icon={<Plus size={17} aria-hidden />}>
+            Registrar
+          </Button>
+        </div>
+      </form>
       {!hasFieldErrors && <ErrorAlert error={create.error} />}
     </>
   );

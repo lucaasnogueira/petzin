@@ -3,19 +3,16 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/toast-context';
 import { errorMessage } from '@/lib/error-message';
+import { kennelStatus } from '../kennel-status';
 import { useToggleKennel } from '../queries';
 import './KennelCard.css';
+import { KennelDoorButton } from './KennelDoorButton';
 
 const statuses = {
   inactive: { label: 'Inativo', tone: 'neutral' },
-  occupied: { label: 'Ocupado', tone: 'success' },
-  free: { label: 'Livre', tone: 'info' },
+  occupied: { label: 'Ocupado', tone: 'info' },
+  free: { label: 'Livre', tone: 'success' },
 } as const;
-
-function kennelStatus({ active, occupiedToday }: Kennel): keyof typeof statuses {
-  if (!active) return 'inactive';
-  return occupiedToday ? 'occupied' : 'free';
-}
 
 export function KennelCard({ kennel }: { kennel: Kennel }) {
   const notify = useToast();
@@ -30,8 +27,8 @@ export function KennelCard({ kennel }: { kennel: Kennel }) {
     });
 
   return (
-    <li className={`kennel kennel--${status}`}>
-      <span className="kennel__number">{kennel.number}</span>
+    <li className="kennel">
+      <KennelDoorButton kennel={kennel} />
       <Badge tone={statuses[status].tone}>{statuses[status].label}</Badge>
       <Button variant="ghost" size="sm" loading={toggle.isPending} onClick={handleToggle}>
         {kennel.active ? 'Desativar' : 'Ativar'}

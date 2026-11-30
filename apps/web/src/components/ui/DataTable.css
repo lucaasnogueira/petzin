@@ -1,28 +1,32 @@
 .table-wrapper {
+  container-type: inline-size;
   overflow-x: auto;
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.925rem;
 }
 
 .table th {
   text-align: left;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 0.85rem;
   color: var(--color-text-muted);
-  font-weight: 600;
+  font-weight: 500;
   padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
 }
 
 .table td {
   padding: var(--space-3);
   border-bottom: 1px solid var(--color-border);
   vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.table tbody tr {
+  transition: background 0.15s;
 }
 
 .table tbody tr:last-child td {
@@ -35,9 +39,78 @@
 
 .table .numeric {
   text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 .row--muted td {
   color: var(--color-text-muted);
+}
+
+/* Em pouco espaço (celular ou painel lateral) cada linha vira um bloco, com o cabeçalho ao lado do valor. */
+@container (max-width: 700px) {
+  .table,
+  .table tbody,
+  .table tr {
+    display: block;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tbody {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .table tbody tr {
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  .table td {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: center;
+    padding: 6px 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
+  .table .row-actions {
+    justify-content: flex-start;
+    margin-left: -8px;
+  }
+
+  .table td:has(> div:empty) {
+    display: none;
+  }
+
+  .table .numeric {
+    text-align: left;
+  }
+
+  .table .btn--sm {
+    margin-left: -12px;
+  }
+}
+
+/* Espaço médio: dois pares por linha dentro do bloco. */
+@container (min-width: 480px) and (max-width: 700px) {
+  .table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-4);
+  }
 }

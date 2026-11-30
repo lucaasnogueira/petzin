@@ -1,12 +1,22 @@
 .badge {
-  display: inline-block;
-  padding: 2px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 8px;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   white-space: nowrap;
-  background: #eeece6;
+  background: var(--color-neutral-soft);
   color: var(--color-text-muted);
+}
+
+.badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
 }
 
 .badge--success {
@@ -17,6 +27,11 @@
 .badge--info {
   background: var(--color-info-soft);
   color: var(--color-info);
+}
+
+.badge--warning {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
 }
 
 .badge--danger {

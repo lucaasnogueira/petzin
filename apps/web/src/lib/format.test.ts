@@ -1,10 +1,13 @@
 import { addDays, hotelToday } from './dates';
 import {
+  formatAge,
   formatDate,
   formatDayMonth,
+  formatLongDate,
   formatMoney,
   formatPhone,
   formatWeekday,
+  initials,
   pluralize,
 } from './format';
 
@@ -46,5 +49,30 @@ describe('dates', () => {
   it('"hoje" é o dia no fuso do hotel (UTC-4), não no do navegador', () => {
     expect(hotelToday(new Date('2030-06-11T03:59:00Z'))).toBe('2030-06-10');
     expect(hotelToday(new Date('2030-06-11T04:00:00Z'))).toBe('2030-06-11');
+  });
+});
+
+describe('formatLongDate', () => {
+  it('escreve o dia por extenso sem deslocar o fuso', () => {
+    expect(formatLongDate('2030-06-10')).toBe('Segunda-feira, 10 de junho');
+  });
+});
+
+describe('initials', () => {
+  it('usa o primeiro e o último nome', () => {
+    expect(initials('Mariana de Souza')).toBe('MS');
+    expect(initials('Carlos')).toBe('C');
+  });
+});
+
+describe('formatAge', () => {
+  it.each([
+    ['2021-07-01', '5 anos'],
+    ['2025-11-30', '1 ano'],
+    ['2025-12-01', '11 meses'],
+    ['2026-10-30', '1 mês'],
+    ['2026-11-15', 'menos de 1 mês'],
+  ])('nascido em %s, em 30/11/2026 tem %s', (birthDate, age) => {
+    expect(formatAge(birthDate, '2026-11-30')).toBe(age);
   });
 });

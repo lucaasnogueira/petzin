@@ -1,15 +1,11 @@
 import { z } from 'zod';
 import type { ReservationInput } from '@/api/types';
 import { hotelToday } from '@/lib/dates';
-
-const MAX_PETS_PER_KENNEL = 2;
+import { MAX_PETS_PER_KENNEL } from './kennel-sharing';
 
 export const reservationSchema = z
   .object({
-    ownerId: z.number({
-      required_error: 'Selecione o tutor',
-      invalid_type_error: 'Selecione o tutor',
-    }),
+    ownerId: z.number({ error: 'Selecione o tutor' }),
     petIds: z
       .array(z.number())
       .min(1, 'Selecione ao menos 1 pet')
@@ -17,10 +13,10 @@ export const reservationSchema = z
     checkIn: z
       .string()
       .min(1, 'Informe a entrada')
-      .refine((value) => !value || value >= hotelToday(), 'A entrada não pode ser no passado'),
+      .refine((value) => value >= hotelToday(), 'A entrada não pode ser no passado'),
     checkOut: z.string().min(1, 'Informe a saída'),
     /** Vazio = o sistema escolhe o canil. */
-    kennelId: z.string(),
+    kennelId: z.string().regex(/^\d*$/, 'Canil inválido'),
     notes: z.string().trim().max(500, 'Use no máximo 500 caracteres'),
   })
   .refine(({ checkIn, checkOut }) => !checkIn || !checkOut || checkOut > checkIn, {

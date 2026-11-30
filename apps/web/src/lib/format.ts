@@ -25,6 +25,38 @@ export function formatWeekday(date: string): string {
   return WEEKDAYS[new Date(`${date}T00:00:00Z`).getUTCDay()];
 }
 
+const longDate = new Intl.DateTimeFormat('pt-BR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+});
+
+/** "2030-06-10" → "Segunda-feira, 10 de junho" */
+export function formatLongDate(date: string): string {
+  const text = longDate.format(new Date(`${date}T00:00:00Z`));
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+const monthTitle = new Intl.DateTimeFormat('pt-BR', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/** "2030-06-01" → "junho de 2030" */
+export function formatMonth(date: string): string {
+  return monthTitle.format(new Date(`${date}T00:00:00Z`));
+}
+
+const MONTHS = 'jan fev mar abr mai jun jul ago set out nov dez'.split(' ');
+
+/** "2030-06-01" → "1 jun" */
+export function formatDayShortMonth(date: string): string {
+  const [, month, day] = date.split('-').map(Number);
+  return `${day} ${MONTHS[month - 1]}`;
+}
+
 const COUNTRY_CODE = '55';
 
 /** "11999999999" → "(11) 99999-9999"; "551133334444" → "+55 (11) 3333-4444". */
@@ -44,4 +76,24 @@ export function pluralize(count: number, singular: string, plural: string): stri
 /** "Rex e Bolinha" */
 export function joinNames(items: Array<{ name: string }>): string {
   return items.map((item) => item.name).join(' e ');
+}
+
+/** "Mariana de Souza" → "MS" */
+export function initials(name: string): string {
+  const words = name.trim().split(/\s+/);
+  const last = words.length > 1 ? words[words.length - 1] : '';
+  return [words[0], last]
+    .map((word) => word.charAt(0))
+    .join('')
+    .toUpperCase();
+}
+
+/** Idade em anos ou, no primeiro ano, em meses: "5 anos", "8 meses". */
+export function formatAge(birthDate: string, today: string): string {
+  const [birthYear, birthMonth, birthDay] = birthDate.split('-').map(Number);
+  const [year, month, day] = today.split('-').map(Number);
+  const months = (year - birthYear) * 12 + (month - birthMonth) - (day < birthDay ? 1 : 0);
+  if (months < 1) return 'menos de 1 mês';
+  if (months < 12) return pluralize(months, 'mês', 'meses');
+  return pluralize(Math.floor(months / 12), 'ano', 'anos');
 }

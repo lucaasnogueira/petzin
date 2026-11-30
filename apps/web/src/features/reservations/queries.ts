@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { availabilityApi } from '@/api/availability';
 import { queryKeys } from '@/api/query-keys';
 import { reservationsApi, type ReservationsQuery } from '@/api/reservations';
+import type { CalendarDate } from '@/api/types';
 
 export function useReservations(query: ReservationsQuery) {
   return useQuery({
@@ -11,12 +12,33 @@ export function useReservations(query: ReservationsQuery) {
   });
 }
 
+export function useReservation(id: number) {
+  return useQuery({
+    queryKey: queryKeys.reservations.detail(id),
+    queryFn: () => reservationsApi.get(id),
+  });
+}
+
+/** Aceita apenas strings no formato AAAA-MM-DD (sem validar se o dia existe). */
+function isIsoDate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
 /** Consulta vagas e preço só quando o período é coerente; outras regras vêm da API. */
 export function useAvailability(checkIn: string, checkOut: string) {
   return useQuery({
     queryKey: queryKeys.availability.check(checkIn, checkOut),
     queryFn: ({ signal }) => availabilityApi.check(checkIn, checkOut, signal),
-    enabled: checkIn !== '' && checkIn < checkOut,
+    enabled: isIsoDate(checkIn) && isIsoDate(checkOut) && checkIn < checkOut,
+  });
+}
+
+/** Ocupação dia a dia para o calendário. */
+export function useOccupancy(from: CalendarDate, to: CalendarDate) {
+  return useQuery({
+    queryKey: queryKeys.availability.occupancy(from, to),
+    queryFn: () => availabilityApi.occupancy(from, to),
+    placeholderData: keepPreviousData,
   });
 }
 

@@ -3,35 +3,58 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-3);
 }
 
 .timeline__item {
+  position: relative;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--space-3);
-  padding: var(--space-3);
-  border-radius: var(--radius);
-  background: var(--color-surface-muted);
-  border-left: 3px solid var(--color-border);
+  padding-bottom: var(--space-5);
 }
 
-.timeline__item svg {
-  margin-top: 3px;
+.timeline__item:last-child {
+  padding-bottom: 0;
 }
 
-.timeline__item--vaccine {
-  border-left-color: var(--color-success);
+/* Linha que liga um registro ao seguinte. */
+.timeline__item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 42px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--color-border);
 }
 
-.timeline__item--allergy {
-  border-left-color: var(--color-danger);
+.timeline__icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--color-neutral-soft);
+  color: var(--color-text-muted);
 }
 
-.timeline__item--medication {
-  border-left-color: var(--color-accent);
+.timeline__item--vaccine .timeline__icon {
+  background: var(--color-success-soft);
+  color: var(--color-success);
 }
 
-.timeline__item--consultation {
-  border-left-color: var(--color-info);
+.timeline__item--allergy .timeline__icon {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.timeline__item--medication .timeline__icon {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.timeline__item--consultation .timeline__icon {
+  background: var(--color-info-soft);
+  color: var(--color-info);
 }

@@ -1,0 +1,44 @@
+.kennel-door {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 34px;
+  padding-top: 3px;
+  border-radius: 16px 16px 6px 6px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.kennel-door--lg {
+  width: 62px;
+  height: 66px;
+  padding-top: 6px;
+  border-radius: 31px 31px 10px 10px;
+  font-size: 1.6rem;
+}
+
+.kennel-door--occupied {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.kennel-door--free {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.kennel-door--inactive {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-neutral-soft),
+    var(--color-neutral-soft) 5px,
+    var(--color-border) 5px,
+    var(--color-border) 10px
+  );
+  color: var(--color-text-muted);
+}

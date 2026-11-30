@@ -18,10 +18,10 @@
 
 .alert--error {
   background: var(--color-danger-soft);
-  color: #7d2626;
+  color: var(--color-danger-hover);
 }
 
 .alert--warning {
   background: var(--color-warning-soft);
-  color: #7a4900;
+  color: var(--color-warning);
 }

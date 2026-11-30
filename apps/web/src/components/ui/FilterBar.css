@@ -4,3 +4,24 @@
   align-items: center;
   gap: var(--space-3);
 }
+
+.filters .search {
+  flex: 1 1 260px;
+}
+
+@media (max-width: 640px) {
+  .filters .inline-field,
+  .filters .input--inline {
+    width: 100%;
+  }
+}
+
+.filters__select {
+  flex: 0 1 220px;
+}
+
+@media (max-width: 640px) {
+  .filters__select {
+    flex-basis: 100%;
+  }
+}

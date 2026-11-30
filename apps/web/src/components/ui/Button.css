@@ -11,11 +11,16 @@
   white-space: nowrap;
   transition:
     background 0.15s,
-    border-color 0.15s;
+    border-color 0.15s,
+    transform 0.1s;
 }
 
 .btn:hover {
   text-decoration: none;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .btn:disabled {
@@ -24,11 +29,13 @@
 }
 
 .btn--md {
-  padding: 9px 16px;
+  min-height: var(--control-height);
+  padding: 0 18px;
 }
 
 .btn--sm {
-  padding: 5px 10px;
+  min-height: 34px;
+  padding: 0 12px;
   font-size: 0.875rem;
 }
 
@@ -43,7 +50,7 @@
 
 .btn--secondary {
   background: var(--color-surface);
-  border-color: var(--color-border);
+  border-color: var(--color-border-strong);
   color: var(--color-text);
 }
 
@@ -62,7 +69,20 @@
   color: var(--color-text);
 }
 
+.btn--accent {
+  background: var(--color-accent);
+  color: var(--color-primary-deep);
+}
+
+.btn--accent:hover {
+  background: var(--color-accent-hover);
+}
+
 .btn--danger {
   background: var(--color-danger);
   color: #fff;
+}
+
+.btn--danger:hover:not(:disabled) {
+  background: var(--color-danger-hover);
 }

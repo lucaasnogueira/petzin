@@ -153,3 +153,20 @@ export interface DailyRateInput {
   amount: number;
   validFrom: CalendarDate;
 }
+
+export interface Breed {
+  id: number;
+  species: Species;
+  name: string;
+  petsCount: number;
+}
+
+export interface BreedsInput {
+  species: Species;
+  names: string[];
+}
+
+export interface BreedsCreated {
+  created: Array<Omit<Breed, 'petsCount'>>;
+  skipped: number;
+}

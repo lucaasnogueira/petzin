@@ -1,0 +1,201 @@
+.ticket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  border-radius: 26px;
+  background: var(--color-primary-deep);
+  color: #fff;
+  overflow: hidden;
+}
+
+.ticket .muted,
+.ticket__label {
+  color: var(--color-on-primary-muted);
+}
+
+.ticket__label {
+  font-size: 0.85rem;
+}
+
+.ticket__guests {
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: var(--space-3);
+  flex: 1;
+  min-height: 210px;
+  overflow: hidden;
+  padding: var(--space-5);
+  background: var(--color-primary);
+}
+
+.ticket__guests > * {
+  position: relative;
+}
+
+.ticket__guests > .ticket__paw {
+  position: absolute;
+  top: -56px;
+  right: -70px;
+  width: 300px;
+  height: 300px;
+  color: var(--color-primary-hover);
+  fill: currentcolor;
+  rotate: -38deg;
+  opacity: 0.6;
+}
+
+.ticket__avatars {
+  display: flex;
+}
+
+.ticket__avatars > * {
+  width: 72px;
+  height: 72px;
+  box-shadow: 0 0 0 4px var(--color-primary);
+}
+
+.ticket__avatars > * + * {
+  margin-left: -14px;
+}
+
+.ticket__avatars svg {
+  width: 40px;
+  height: 40px;
+}
+
+.ticket__vacant {
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--color-on-primary-muted);
+  border-radius: 50%;
+  box-shadow: none;
+  color: var(--color-on-primary-muted);
+}
+
+.ticket__name {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.ticket__dates {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-5) var(--space-4);
+}
+
+.ticket__date strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.ticket__date:last-child {
+  text-align: right;
+}
+
+.ticket__path {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--color-on-primary-muted);
+  white-space: nowrap;
+}
+
+.ticket__path::after {
+  content: '';
+  width: 100%;
+  border-top: 2px dotted rgb(255 255 255 / 40%);
+}
+
+.ticket__kennel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-5) var(--space-4);
+  line-height: 1.3;
+}
+
+.ticket__kennel .kennel-door {
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+}
+
+.ticket__kennel > span:last-child {
+  display: grid;
+}
+
+/* Picote: meia-lua dos dois lados e linha tracejada. */
+.ticket__stub {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-top: 2px dashed rgb(255 255 255 / 28%);
+}
+
+.ticket__stub::before,
+.ticket__stub::after {
+  content: '';
+  position: absolute;
+  top: -13px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+
+.ticket__stub::before {
+  left: -12px;
+}
+
+.ticket__stub::after {
+  right: -12px;
+}
+
+.ticket__actions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ticket__actions .btn {
+  width: 100%;
+}
+
+.ticket__confirm .btn {
+  min-height: 52px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.ticket .btn--ghost {
+  color: #fff;
+}
+
+.ticket .btn--ghost:hover:not(:disabled) {
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+}
+
+/* Cada dado novo "carimba" no cartão. */
+.ticket__stamp {
+  animation: ticket-stamp 0.28s cubic-bezier(0.2, 1.4, 0.5, 1);
+}
+
+@keyframes ticket-stamp {
+  from {
+    transform: translateY(6px) scale(0.96);
+    opacity: 0;
+  }
+}

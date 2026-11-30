@@ -14,10 +14,24 @@ p {
   margin: 0;
 }
 
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-text);
+}
+
 a {
   color: var(--color-primary);
   text-decoration: none;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 a:hover {
@@ -73,31 +87,23 @@ a:hover {
   }
 }
 
-.stat__icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius);
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-}
-
-.stat__value {
-  display: block;
-  font-size: 1.6rem;
-  font-weight: 700;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.stat__label {
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
+@media (max-width: 860px) {
+  .grid {
+    gap: var(--space-4);
+  }
 }
 
 /* Texto digitado em várias linhas (observações, descrições). */
 .multiline {
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

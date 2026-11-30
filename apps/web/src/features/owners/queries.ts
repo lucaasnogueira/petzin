@@ -1,7 +1,16 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { ownersApi, type OwnersQuery } from '@/api/owners';
 import { queryKeys } from '@/api/query-keys';
-import type { OwnerInput } from '@/api/types';
+import { toRemote, useOptionsSearch } from '@/hooks/use-remote-options';
+import { nextPage } from '@/lib/next-page';
+
+const OPTIONS_PAGE_SIZE = 20;
 
 export function useOwners(query: OwnersQuery) {
   return useQuery({
@@ -11,27 +20,26 @@ export function useOwners(query: OwnersQuery) {
   });
 }
 
+/** Tutores para o select, página a página. */
+export function useOwnerOptions() {
+  const searching = useOptionsSearch();
+  const query: OwnersQuery = { search: searching.search, pageSize: OPTIONS_PAGE_SIZE };
+  const result = useInfiniteQuery({
+    queryKey: queryKeys.owners.options(query),
+    queryFn: ({ pageParam }) => ownersApi.list({ ...query, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: nextPage,
+    enabled: searching.enabled,
+  });
+  return toRemote(result, searching);
+}
+
 /** Sem id, a consulta fica desligada (ex.: nenhum tutor selecionado). */
 export function useOwner(id: number | undefined) {
   return useQuery({
     queryKey: queryKeys.owners.detail(id ?? 0),
     queryFn: () => ownersApi.get(id ?? 0),
     enabled: id !== undefined,
-  });
-}
-
-/** Cria o tutor ou, com id, atualiza o existente. */
-export function useSaveOwner(id?: number) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (input: OwnerInput) => (id ? ownersApi.update(id, input) : ownersApi.create(input)),
-    // Telefone e nome aparecem em pets e reservas: tudo que mostra o tutor é recarregado.
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.owners.all }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.pets.all }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.reservations.all }),
-      ]),
   });
 }
 

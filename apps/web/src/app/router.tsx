@@ -1,13 +1,13 @@
 import { createBrowserRouter } from 'react-router';
-import { AppLayout } from '@/components/layout/AppLayout';
 import { NotFoundPage } from '@/components/layout/NotFoundPage';
 import { RouteErrorPage } from '@/components/layout/RouteErrorPage';
 import { Spinner } from '@/components/ui/Spinner';
+import { AppShell } from './AppShell';
 
 /** Cada página é um chunk próprio, carregado só quando visitada. */
 export const router = createBrowserRouter([
   {
-    element: <AppLayout />,
+    element: <AppShell />,
     hydrateFallbackElement: <Spinner />,
     children: [
       {

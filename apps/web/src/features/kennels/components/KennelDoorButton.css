@@ -1,0 +1,35 @@
+.kennel-door-button {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+
+.kennel-door-button:hover:not(:disabled) {
+  transform: translateY(-3px);
+}
+
+.kennel-door-button:disabled {
+  cursor: not-allowed;
+}
+
+.kennel-door-button:focus-visible {
+  border-radius: 31px 31px 10px 10px;
+}
+
+.kennel-door-button__plus {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--color-surface);
+  background: var(--color-success);
+  color: #fff;
+}

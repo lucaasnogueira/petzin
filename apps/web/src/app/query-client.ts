@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import { ApiError } from '@/api/http';
 
-const MAX_RETRIES = 2;
+const MAX_RETRIES = 1;
 
 /** Erros 4xx são definitivos (404, 422...): não adianta repetir. */
 function isDefinitive(error: Error): boolean {

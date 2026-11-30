@@ -36,7 +36,7 @@ function setup(overrides: Record<string, unknown> = {}) {
   });
   const onCreated = vi.fn();
   renderWithProviders(
-    <ReservationForm initialOwnerId={1} initialPetId={1} onCreated={onCreated} />,
+    <ReservationForm initialOwnerId={1} initialPetIds={[1]} onCreated={onCreated} />,
   );
   return { api, onCreated };
 }
@@ -52,7 +52,7 @@ describe('ReservationForm', () => {
     expect(await screen.findByRole('checkbox', { name: /Rex/ })).toBeChecked();
     await userEvent.click(screen.getByRole('checkbox', { name: /Bolinha/ }));
     expect(await screen.findByText('2 de 15 canis livres')).toBeInTheDocument();
-    await userEvent.selectOptions(screen.getByLabelText('Canil'), 'Canil 2');
+    await userEvent.click(screen.getByRole('radio', { name: 'Canil 2' }));
     await userEvent.type(screen.getByLabelText('Observações'), 'Ração própria');
     await userEvent.click(submit());
 
@@ -90,5 +90,19 @@ describe('ReservationForm', () => {
     await userEvent.click(await screen.findByRole('checkbox', { name: /Rex/ }));
     await userEvent.click(submit());
     expect(await screen.findByText('Selecione ao menos 1 pet')).toBeInTheDocument();
+  });
+
+  it('cria um pet no meio da reserva e já o seleciona', async () => {
+    setup({ 'POST /pets': buildPet({ id: 2, name: 'Bolinha', species: 'DOG' }) });
+    await userEvent.click(await screen.findByRole('button', { name: 'Novo pet' }));
+
+    // O conteúdo do painel é um chunk carregado sob demanda.
+
+    await userEvent.type(await screen.findByLabelText(/^nome/i, {}, { timeout: 4000 }), 'Bolinha');
+    await userEvent.click(screen.getByRole('button', { name: 'Cadastrar pet' }));
+
+    await waitFor(() => expect(screen.getByRole('checkbox', { name: /Bolinha/ })).toBeChecked());
+    expect(screen.getByRole('checkbox', { name: /Rex/ })).toBeChecked();
+    expect(screen.queryByRole('button', { name: 'Cadastrar pet' })).not.toBeInTheDocument();
   });
 });

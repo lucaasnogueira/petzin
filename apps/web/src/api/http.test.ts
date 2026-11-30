@@ -47,12 +47,19 @@ describe('http', () => {
 
   it('trata resposta de erro fora do padrão sem quebrar', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response('<html>Bad Gateway</html>', { status: 502 }),
+      new Response('<html>Teapot</html>', { status: 418 }),
     );
     await expect(http('/owners')).rejects.toMatchObject({
       code: 'UNEXPECTED_RESPONSE',
-      status: 502,
+      status: 418,
     });
+  });
+
+  it.each([502, 503, 504])('explica quando o proxy responde %d no lugar da API', async (status) => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response('<html>Gateway</html>', { status }),
+    );
+    await expect(http('/owners')).rejects.toMatchObject({ code: 'API_UNAVAILABLE', status });
   });
 
   it('retorna undefined em 204 e envia JSON no corpo', async () => {

@@ -1,10 +1,10 @@
 .sidebar {
-  background: #17362e;
-  color: #e9efe9;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
   padding: var(--space-5) var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-5);
   position: sticky;
   top: 0;
   height: 100vh;
@@ -14,28 +14,32 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
   padding: 0 var(--space-2);
 }
 
 .brand small {
   display: block;
-  font-size: 0.7rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
   font-weight: 500;
-  color: #9fb8ae;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  color: var(--color-text-muted);
 }
 
+/* Portinha de canil: o mesmo arco dos números de canil. */
 .brand__logo {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius);
-  background: var(--color-accent);
-  color: #17362e;
+  width: 42px;
+  height: 44px;
+  border-radius: 21px 21px 10px 10px;
+  background: var(--color-primary);
+  color: var(--color-accent);
 }
 
 .sidebar nav {
@@ -50,29 +54,64 @@
   gap: var(--space-3);
   padding: 10px var(--space-3);
   border-radius: var(--radius);
-  color: #cfdcd5;
-  font-weight: 500;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .nav-link:hover {
-  background: rgb(255 255 255 / 6%);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
   text-decoration: none;
 }
 
 .nav-link.is-active {
-  background: rgb(255 255 255 / 12%);
-  color: #fff;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
 }
 
+/* No celular a navegação vira uma barra fixa no rodapé. */
 @media (max-width: 860px) {
   .sidebar {
     position: static;
     height: auto;
-    gap: var(--space-4);
+    padding: var(--space-4) var(--space-4) var(--space-1);
+    background: none;
+    border: 0;
+  }
+
+  .brand {
+    padding: 0;
+  }
+
+  .brand__logo {
+    width: 36px;
+    height: 38px;
   }
 
   .sidebar nav {
-    flex-direction: row;
-    flex-wrap: wrap;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    gap: 0;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    min-height: var(--tabbar-height);
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .nav-link {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 2px;
+    font-size: 0.75rem;
+    line-height: 1.15;
+    text-align: center;
+    white-space: nowrap;
   }
 }

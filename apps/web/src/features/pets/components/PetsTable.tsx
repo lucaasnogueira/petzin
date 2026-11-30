@@ -1,10 +1,11 @@
-import { Link } from 'react-router';
 import type { Pet } from '@/api/types';
 import { SpeciesAndBreed } from '@/components/domain/SpeciesAndBreed';
 import { SpeciesIcon } from '@/components/domain/SpeciesIcon';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { PanelLink } from '@/features/workspace/PanelLink';
 import { formatPhone } from '@/lib/format';
+import { PetRowActions } from './PetRowActions';
 
 const columns: Array<Column<Pet>> = [
   {
@@ -13,7 +14,9 @@ const columns: Array<Column<Pet>> = [
     render: (pet) => (
       <span className="with-icon">
         <SpeciesIcon species={pet.species} />
-        <Link to={`/pets/${pet.id}`}>{pet.name}</Link>
+        <PanelLink type="pet" id={pet.id}>
+          {pet.name}
+        </PanelLink>
       </span>
     ),
   },
@@ -21,9 +24,19 @@ const columns: Array<Column<Pet>> = [
   {
     key: 'owner',
     header: 'Tutor',
-    render: ({ owner }) => <Link to={`/owners/${owner.id}`}>{owner.name}</Link>,
+    render: ({ owner }) => (
+      <PanelLink type="owner" id={owner.id}>
+        {owner.name}
+      </PanelLink>
+    ),
   },
   { key: 'phone', header: 'Contato', render: ({ owner }) => formatPhone(owner.phone) },
+  {
+    key: 'actions',
+    header: 'Ações',
+    hideHeader: true,
+    render: (pet) => <PetRowActions pet={pet} />,
+  },
 ];
 
 export function PetsTable({ pets }: { pets: Pet[] }) {

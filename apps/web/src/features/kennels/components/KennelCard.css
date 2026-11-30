@@ -2,26 +2,11 @@
   display: grid;
   justify-items: center;
   gap: var(--space-2);
-  padding: var(--space-3);
+  padding: var(--space-4) var(--space-2) var(--space-2);
   border-radius: var(--radius);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
+  background: var(--color-surface-muted);
 }
 
 .kennel .btn--ghost {
   align-self: center;
-}
-
-.kennel--occupied {
-  background: var(--color-success-soft);
-  border-color: #c4e3cf;
-}
-
-.kennel--inactive {
-  background: repeating-linear-gradient(-45deg, #f3f1ec, #f3f1ec 6px, #ebe8e1 6px, #ebe8e1 12px);
-}
-
-.kennel__number {
-  font-size: 1.5rem;
-  font-weight: 700;
 }
