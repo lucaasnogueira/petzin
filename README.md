@@ -25,6 +25,7 @@ com tutores, pets, histórico de saúde, canis e reservas. O hotel tem **15 cani
 - [Como rodar para desenvolvimento](#como-rodar-para-desenvolvimento)
 - [Testes](#testes)
 - [Tecnologias e por quê](#tecnologias-e-por-quê)
+- [O que dá para fazer na tela](#o-que-dá-para-fazer-na-tela)
 - [Resumo da análise](#resumo-da-análise)
 - [API](#api)
 - [Estrutura do projeto](#estrutura-do-projeto)
@@ -56,7 +57,7 @@ projeto), rode `docker compose ps`: `db`, `api` e `web` devem aparecer como `hea
 | Health check                      | http://localhost:3000/health |
 
 Na inicialização, a API **aplica as migrations e cria os dados iniciais** sozinha: os 15 canis,
-a diária de R$ 80,00 e alguns tutores e pets de exemplo, incluindo o Carlos com o Rex e o Bolinha
+a diária de R$ 80,00, as raças mais comuns e alguns tutores e pets de exemplo, incluindo o Carlos com o Rex e o Bolinha
 do enunciado. Para subir sem os tutores e pets de exemplo (em um banco ainda vazio):
 
 ```bash
@@ -72,6 +73,10 @@ docker compose logs -f api     # acompanha os logs da API
 docker compose down            # para tudo (os dados ficam no volume)
 docker compose down -v         # para tudo e apaga o banco
 ```
+
+> **Outro fuso?** O hotel usa `America/Manaus` para decidir o que é "hoje". Para mudar, defina
+> `HOTEL_TIMEZONE` ao subir (ex.: `HOTEL_TIMEZONE=America/Sao_Paulo docker compose up --build`): o
+> compose repassa o mesmo valor para a API e para o front.
 
 > **Porta ocupada?** Se já existir algo usando 5432, 3000 ou 8080, troque a porta na hora de subir:
 > `DB_PORT=5433 API_PORT=3001 WEB_PORT=8081 docker compose up --build` (no PowerShell:
@@ -105,15 +110,18 @@ npm run dev:web     # Front em http://localhost:5173 (o Vite repassa /api para a
 
 Scripts úteis na raiz: `npm run lint`, `npm run typecheck`, `npm run build`, `npm run format`.
 
+Para usar outro fuso em desenvolvimento, mude `HOTEL_TIMEZONE` em `apps/api/.env` e crie
+`apps/web/.env.local` com `VITE_HOTEL_TIMEZONE` igual.
+
 ## Testes
 
-São **180 testes automatizados** em três níveis:
+São **225 testes automatizados** em três níveis:
 
-| Suíte                 | Comando                    | O que cobre                                                                                                                       |
-| --------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Unitários da API (72) | `npm run test -w apps/api` | Regras puras (diárias, compartilhamento de canil, preço, fases, datas, dinheiro), caso de uso de reserva e tradução de erros      |
-| **E2E da API (67)**   | `npm run test:e2e`         | Requisições HTTP reais contra PostgreSQL: fluxos, erros 400/404/409/422, constraints do banco, entradas hostis e **concorrência** |
-| Front-end (41)        | `npm run test -w apps/web` | Cliente HTTP, formulários (validação e erros da API), reserva, cancelamento e componentes                                         |
+| Suíte                 | Comando                    | O que cobre                                                                                                                                       |
+| --------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unitários da API (76) | `npm run test -w apps/api` | Regras puras (diárias, compartilhamento de canil, preço, fases, datas, dinheiro), caso de uso de reserva e tradução de erros                      |
+| **E2E da API (78)**   | `npm run test:e2e`         | Requisições HTTP reais contra PostgreSQL: fluxos, erros 400/404/409/422, constraints do banco, entradas hostis, queda do banco e **concorrência** |
+| Front-end (71)        | `npm run test -w apps/web` | Cliente HTTP, formulários (validação e erros da API), reserva, cadastro em lote, select com busca, painéis e componentes                          |
 
 Os testes e2e precisam de um PostgreSQL acessível em `localhost:5432` (usuário/senha `postgres`).
 Com o banco do compose no ar (`docker compose up -d db`), basta rodar `npm run test:e2e`: o banco
@@ -124,7 +132,7 @@ Destaque: o teste de concorrência dispara **25 reservas simultâneas** para o m
 verifica que exatamente **15 são confirmadas** e 10 recusadas com `HOTEL_FULL`, sem nenhum canil
 reservado duas vezes. O cenário é repetido 10 vezes, porque corridas são intermitentes.
 
-O pipeline de CI do GitHub Actions (`.github/workflows/ci.yml`) roda lint, checagem de tipos, todos
+O pipeline de CI do GitHub Actions (`.github/workflows/ci.yml`) roda formatação, lint, checagem de tipos, todos
 os testes (com um PostgreSQL de serviço), confere se as migrations estão em dia com o schema e sobe
 a stack Docker para um _smoke test_.
 
@@ -145,6 +153,17 @@ a stack Docker para um _smoke test_.
 
 Detalhes e alternativas consideradas estão em [`docs/DECISOES.md`](docs/DECISOES.md).
 
+## O que dá para fazer na tela
+
+- **Tudo sem sair de onde está.** O botão **+** (ou `Ctrl+K`) busca e cria de qualquer tela. Criar,
+  editar e consultar abrem no centro, e os painéis se empilham: criar um pet no meio da reserva não
+  perde o que já foi preenchido.
+- **Reserva guiada**, com calendário que mostra a lotação de cada dia, escolha do canil e um cartão
+  com valor e vagas ao vivo.
+- **Cadastro em lote:** tutor com vários pets, vários pets em sequência e várias raças de uma vez.
+- **Painel do dia:** mapa dos canis, entradas, saídas, próximas reservas e ocupação de 14 dias.
+- Selects com busca (sem depender de acento) e tela adaptada ao celular.
+
 ## Resumo da análise
 
 O rascunho original guardava tudo em **uma linha por reserva**: dados do dono repetidos, vários
@@ -160,7 +179,7 @@ Poodle"`), canil como número solto e `float` para dinheiro.
   `health_records` (`GET /pets/:id/health-records`) e as hospedagens são consultadas por pet
   (`GET /pets/:id/reservations`).
 
-**Modelo:** `owners` 1—N `pets` 1—N `health_records`; `reservations` liga um tutor a **um canil**
+**Modelo:** `owners` 1—N `pets` 1—N `health_records`; `breeds` é o catálogo de raças por espécie; `reservations` liga um tutor a **um canil**
 em um período; `reservation_pets` (N:N) liga a reserva a 1 ou 2 pets, com **FKs compostas que
 garantem no banco que os pets são do tutor da reserva**; `daily_rates` guarda o preço com vigência
 e a reserva copia o valor usado.
@@ -178,6 +197,7 @@ Base: `/api/v1`. Documentação interativa em **`/docs`**.
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Tutores          | `GET /owners?search=` · `GET /owners/:id` · `POST /owners` · `PATCH /owners/:id` · `DELETE /owners/:id`                                       |
 | Pets             | `GET /pets?search=&ownerId=&species=` · `GET /pets/:id` · `POST /pets` · `PATCH /pets/:id` · `DELETE /pets/:id`                               |
+| Raças            | `GET /breeds?search=&species=` · `POST /breeds` (uma ou várias) · `PATCH /breeds/:id` (renomeia em todos os pets) · `DELETE /breeds/:id`      |
 | Histórico do pet | `GET /pets/:id/health-records` · `POST /pets/:id/health-records` · `DELETE /pets/:id/health-records/:recordId` · `GET /pets/:id/reservations` |
 | Reservas         | `GET /reservations?phase=&ownerId=&petId=&from=&to=` · `GET /reservations/:id` · `POST /reservations` · `PATCH /reservations/:id/cancel`      |
 | Disponibilidade  | `GET /availability?checkIn=&checkOut=` (vagas + valor) · `GET /availability/occupancy?from=&to=` (ocupação por dia)                           |
@@ -226,13 +246,14 @@ petzin/
 │   │   └── Dockerfile
 │   └── web/                          # React + Vite
 │       ├── src/
-│       │   ├── app/                  # Providers e rotas (carregadas sob demanda)
+│       │   ├── app/                  # Providers, casca da aplicação e rotas (sob demanda)
 │       │   ├── api/                  # Cliente HTTP tipado, um arquivo por recurso
 │       │   ├── components/
 │       │   │   ├── ui/               # Biblioteca própria: um componente + CSS por arquivo
-│       │   │   ├── domain/           # PhaseBadge, SpeciesIcon...
+│       │   │   ├── domain/           # KennelDoor, PhaseBadge, SpeciesSelect...
 │       │   │   └── layout/           # Menu e páginas de erro
-│       │   ├── features/             # dashboard, reservations, owners, pets, health-records...
+│       │   ├── features/             # dashboard, reservations, owners, pets, breeds...
+│       │   │   ├── workspace/        #   painéis empilhados, busca geral e botão +
 │       │   │   └── reservations/     #   páginas, components/, queries, schema e hooks
 │       │   ├── hooks/ · lib/         # Hooks e funções sem interface
 │       │   └── styles/               # Tokens de design e estilos base

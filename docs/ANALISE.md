@@ -105,6 +105,7 @@ achar algo sobre ele seria preciso fazer `LIKE '%Rex%'`, que:
 ```mermaid
 erDiagram
     OWNERS ||--o{ PETS : "possui"
+    BREEDS |o--o{ PETS : "classifica"
     OWNERS ||--o{ RESERVATIONS : "faz"
     PETS ||--o{ HEALTH_RECORDS : "tem histórico"
     KENNELS ||--o{ RESERVATIONS : "é ocupado por"
@@ -122,9 +123,14 @@ erDiagram
         int owner_id FK
         varchar name
         enum species "DOG | CAT | OTHER"
-        varchar breed
+        varchar breed FK "opcional, com species"
         date birth_date
         varchar notes
+    }
+    BREEDS {
+        serial id PK
+        enum species UK
+        varchar name UK "única por espécie"
     }
     HEALTH_RECORDS {
         serial id PK
@@ -171,6 +177,7 @@ momento em que é criada.
 | ------------------ | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `owners`           | Tutor (dono).                           | Telefone normalizado só com dígitos (`CHECK` com regex). E-mail opcional e único.                                             |
 | `pets`             | Cada animal, com identidade própria.    | Espécie como `enum`. `UNIQUE (id, owner_id)` existe para servir de alvo da FK composta.                                       |
+| `breeds`           | Catálogo de raças por espécie.          | FK composta `pets (species, breed)`: raça sempre da espécie certa; renomear atualiza os pets (`ON UPDATE CASCADE`).           |
 | `health_records`   | Histórico de saúde por pet.             | Responde à pergunta do Rex. `ON DELETE CASCADE` a partir do pet.                                                              |
 | `kennels`          | Unidade física (15 no seed).            | `active` permite tirar um canil de uso (manutenção) sem apagar o histórico.                                                   |
 | `daily_rates`      | Tabela de preços com vigência.          | Mudança de preço é um novo registro com `valid_from`; nada é sobrescrito.                                                     |
@@ -185,7 +192,7 @@ acima de `reservations`, sem mudar as regras.
 
 ### 3.3 A reserva do enunciado no modelo novo
 
-A reserva 901 vira seis registros relacionados (o seed de demonstração cria o mesmo cenário, com datas próximas de hoje):
+A reserva 901 vira seis registros relacionados (além do canil e das raças, que já existem no catálogo) (o seed de demonstração cria o mesmo cenário, com datas próximas de hoje):
 
 ```jsonc
 // owners
@@ -243,8 +250,8 @@ viram perguntas para a cliente (seção 7).
 | R1  | **Diárias = noites.** Entrada 10/11 e saída 15/11 são 5 diárias; o dia da saída não é cobrado. ❓                                                  | Domínio (`validateStayPeriod`) + `CHECK nights = check_out - check_in` |
 | R2  | **Intervalo semiaberto `[entrada, saída)`.** O canil fica livre no dia da saída e pode receber outra entrada no mesmo dia.                         | `daterange(check_in, check_out, '[)')` na EXCLUDE constraint           |
 | R3  | Mínimo de 1 diária (saída > entrada).                                                                                                              | Domínio + `CHECK check_out > check_in`                                 |
-| R4  | Entrada não pode ser no passado ("hoje" no fuso do hotel, `America/Manaus`).                                                                       | Domínio (com relógio injetável)                                        |
-| R5  | Estadia máxima de 90 diárias e agenda aberta até 365 dias à frente. ❓                                                                             | Domínio (`STAY_LIMITS`)                                                |
+| R4  | Entrada não pode ser no passado ("hoje" no fuso do hotel, `America/Manaus`). A consulta de disponibilidade aceita datas passadas.                  | Domínio (com relógio injetável)                                        |
+| R5  | Estadia máxima de 90 diárias e agenda aberta até 365 dias à frente, na reserva e na cotação. ❓                                                    | Domínio (`STAY_LIMITS`)                                                |
 | R6  | **"Mesma família" = mesmo tutor.** Todos os pets da reserva são do tutor da reserva. ❓                                                            | Domínio + **FKs compostas** em `reservation_pets`                      |
 | R7  | **Máximo de 2 pets por canil.**                                                                                                                    | Domínio + **trigger** `reservation_pets_max_two`                       |
 | R8  | **Dividir canil só vale para cachorros**, como diz o e-mail. Gato e "outros" ficam sozinhos. ❓                                                    | Domínio (`validateKennelGroup`)                                        |
@@ -259,6 +266,7 @@ viram perguntas para a cliente (seção 7).
 | R17 | Tutor com pets e pet com histórico de hospedagem não são apagados (o histórico é o valor do sistema).                                              | Domínio + `ON DELETE RESTRICT`                                         |
 | R18 | O **canil é escolhido automaticamente** (o primeiro livre por número), mas a recepção pode escolher um específico.                                 | Caso de uso `CreateReservationUseCase`                                 |
 | R19 | **Raça é opcional.** Há animais sem raça definida, e em "outros animais" ela pode não se aplicar. Espécie e nome são obrigatórios. ❓              | `pets.breed` aceita nulo; nome e espécie são `NOT NULL` + DTO          |
+| R20 | Quando informada, a raça precisa estar no **catálogo da espécie**; raça em uso não é removida.                                                     | FK composta + domínio (`BREED_NOT_REGISTERED`, `BREED_IN_USE`)         |
 
 **Fase da reserva.** O status gravado é só `CONFIRMED` ou `CANCELLED`. "Agendada", "Hospedado" e
 "Concluída" são **derivadas da data de hoje** (`phase` na resposta). Assim não é preciso um job
@@ -348,14 +356,14 @@ um `requestId` que também aparece no log e no header `X-Request-Id`:
 
 **Convenção de status:**
 
-| Status | Significado                        | Códigos                                                                                                                                                                                                                                                                                                                                                                            |
-| ------ | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 400    | Requisição malformada              | `VALIDATION_FAILED` (com `errors[]` por campo: data inexistente como `2030-02-30`, formato errado, id não numérico, campo desconhecido), `MALFORMED_REQUEST_BODY`, `INVALID_DATE`                                                                                                                                                                                                  |
-| 404    | Recurso referenciado não existe    | `OWNER_NOT_FOUND`, `PET_NOT_FOUND` (lista **todos** os ids ausentes), `RESERVATION_NOT_FOUND`, `KENNEL_NOT_FOUND`, `HEALTH_RECORD_NOT_FOUND`, `ROUTE_NOT_FOUND`                                                                                                                                                                                                                    |
-| 409    | Conflito com o estado atual        | `HOTEL_FULL`, `KENNEL_UNAVAILABLE`, `PET_ALREADY_BOOKED`, `RESERVATION_ALREADY_CANCELLED`, `RESERVATION_ALREADY_STARTED`, `EMAIL_ALREADY_IN_USE`, `OWNER_HAS_PETS`, `PET_HAS_RESERVATIONS`, `KENNEL_HAS_UPCOMING_RESERVATIONS`, `RATE_ALREADY_SCHEDULED`; rede de segurança: `SCHEDULE_CONFLICT`, `DUPLICATE_RESOURCE`, `REFERENTIAL_INTEGRITY`, `CONCURRENT_UPDATE`               |
-| 413    | Corpo grande demais                | `PAYLOAD_TOO_LARGE`                                                                                                                                                                                                                                                                                                                                                                |
-| 422    | Válida, mas viola regra de negócio | `INVALID_STAY_PERIOD`, `CHECK_IN_IN_THE_PAST`, `CHECK_IN_TOO_FAR`, `STAY_TOO_LONG`, `PET_OWNER_MISMATCH`, `TOO_MANY_PETS_PER_KENNEL`, `KENNEL_SHARING_DOGS_ONLY`, `KENNEL_INACTIVE`, `DAILY_RATE_NOT_CONFIGURED`, `RATE_IN_THE_PAST`, `BIRTH_DATE_IN_FUTURE`, `HEALTH_RECORD_IN_FUTURE`, `INVALID_DATE_RANGE`; rede de segurança: `INTEGRITY_RULE_VIOLATION`, `VALUE_OUT_OF_RANGE` |
-| 500    | Erro inesperado                    | `INTERNAL_ERROR`: mensagem genérica para o cliente, stack trace só no log, com o `requestId`                                                                                                                                                                                                                                                                                       |
+| Status | Significado                        | Códigos                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 400    | Requisição malformada              | `VALIDATION_FAILED` (com `errors[]` por campo: data inexistente como `2030-02-30`, formato errado, id não numérico, campo desconhecido), `MALFORMED_REQUEST_BODY`, `INVALID_DATE`                                                                                                                                                                                                                            |
+| 404    | Recurso referenciado não existe    | `OWNER_NOT_FOUND`, `PET_NOT_FOUND` (lista **todos** os ids ausentes), `RESERVATION_NOT_FOUND`, `KENNEL_NOT_FOUND`, `HEALTH_RECORD_NOT_FOUND`, `BREED_NOT_FOUND`, `ROUTE_NOT_FOUND`                                                                                                                                                                                                                           |
+| 409    | Conflito com o estado atual        | `HOTEL_FULL`, `KENNEL_UNAVAILABLE`, `PET_ALREADY_BOOKED`, `RESERVATION_ALREADY_CANCELLED`, `RESERVATION_ALREADY_STARTED`, `EMAIL_ALREADY_IN_USE`, `OWNER_HAS_PETS`, `PET_HAS_RESERVATIONS`, `KENNEL_HAS_UPCOMING_RESERVATIONS`, `RATE_ALREADY_SCHEDULED`, `BREED_ALREADY_EXISTS`, `BREED_IN_USE`; rede de segurança: `SCHEDULE_CONFLICT`, `DUPLICATE_RESOURCE`, `REFERENTIAL_INTEGRITY`, `CONCURRENT_UPDATE` |
+| 413    | Corpo grande demais                | `PAYLOAD_TOO_LARGE`                                                                                                                                                                                                                                                                                                                                                                                          |
+| 422    | Válida, mas viola regra de negócio | `INVALID_STAY_PERIOD`, `CHECK_IN_IN_THE_PAST`, `CHECK_IN_TOO_FAR`, `STAY_TOO_LONG`, `PET_OWNER_MISMATCH`, `TOO_MANY_PETS_PER_KENNEL`, `KENNEL_SHARING_DOGS_ONLY`, `KENNEL_INACTIVE`, `DAILY_RATE_NOT_CONFIGURED`, `RATE_IN_THE_PAST`, `BIRTH_DATE_IN_FUTURE`, `HEALTH_RECORD_IN_FUTURE`, `BREED_NOT_REGISTERED`, `INVALID_DATE_RANGE`; rede de segurança: `INTEGRITY_RULE_VIOLATION`, `VALUE_OUT_OF_RANGE`   |
+| 500    | Erro inesperado                    | `INTERNAL_ERROR`: mensagem genérica para o cliente, stack trace só no log, com o `requestId`                                                                                                                                                                                                                                                                                                                 |
 
 Erros do banco causados pelos dados que escapem das validações (por exemplo, uma violação de
 constraint em corrida) são traduzidos para 4xx por `problem-mapper.ts`. Entradas hostis (ids fora do

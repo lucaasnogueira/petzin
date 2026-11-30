@@ -119,3 +119,63 @@ para tudo que depende do banco: constraints, FKs compostas, trigger, transaçõe
 **Consequências.** Mocks não pegariam os deadlocks que os testes de concorrência encontraram
 (detalhes em ANALISE.md, seção 5.2). Os e2e usam um banco separado (`petzin_test`),
 criado automaticamente, e um relógio fixo.
+
+## ADR-10 — Painéis empilhados para operar sem sair da tela
+
+**Contexto.** No balcão, uma reserva costuma começar com um tutor ou pet ainda não cadastrado. Com
+uma página por cadastro, o atendente perdia o que já tinha preenchido para ir criar o que faltava.
+
+**Decisão.** Um _workspace_ (`features/workspace`) abre detalhes e formulários em painéis
+por cima de qualquer página, sobre `<dialog>` nativo: sempre no centro da tela. Os painéis são **empilhados**: criar um pet no
+meio da reserva abre outro painel e, ao salvar, o pet volta selecionado. O botão **+** (ou Ctrl+K)
+busca e cria de qualquer lugar. As páginas de detalhe continuam existindo (links, Ctrl+clique) e
+usam os mesmos componentes dos painéis.
+
+**Consequências.** Os painéis são renderizados na raiz, fora de quem os abriu, então um formulário
+nunca fica dentro de outro. Fechar um formulário alterado pede confirmação; trocar de página fecha
+todos. O cadastro de tutor com vários pets faz uma chamada por recurso: se um pet falhar, o tutor já
+salvo é mantido e só o que falta é reenviado. Um endpoint transacional seria o próximo passo.
+
+## ADR-11 — Catálogo de raças com chave natural
+
+**Contexto.** Raça era texto livre: "Labrador", "labrador" e "Lab" conviviam, e nada impedia um gato
+labrador.
+
+**Decisão.** Tabela `breeds` (espécie + nome), referenciada por uma **FK composta natural**
+`pets (species, breed) → breeds (species, name)`, com `ON UPDATE CASCADE` e `ON DELETE RESTRICT`.
+`POST /breeds` recebe uma lista e é idempotente: cadastra o que falta e ignora o que já existe.
+
+**Consequências.** O contrato de pets não mudou (`breed` continua sendo o nome) e nenhuma consulta
+precisou de JOIN. Renomear uma raça vale para todos os pets na mesma instrução. As raças iniciais
+ficam na migration, e não no seed que roda a cada boot, para que uma raça removida não volte.
+
+## ADR-12 — Selects com busca e paginação
+
+**Decisão.** Um `Combobox` próprio substitui todos os `<select>`. Listas curtas filtram no cliente;
+tutores e raças buscam no servidor e carregam mais ao rolar. A lista abre em um _popover_ (camada
+superior), então nunca é cortada por painéis ou tabelas, e só consulta a API depois de aberta.
+
+**Consequências.** A busca ignora acentos nas duas pontas (`unaccent` no PostgreSQL). Cadastrar o que
+falta é uma opção da própria lista.
+
+## ADR-13 — Reserva como fluxo único, com calendário próprio
+
+**Contexto.** A primeira versão tinha dois cards e campos nativos de data: a recepção só descobria
+que o dia estava lotado depois de preencher tudo.
+
+**Decisão.** Um fluxo contínuo (quem, quando, em qual canil) ao lado de um resumo sempre visível. O
+calendário é próprio, sem biblioteca, e mostra a ocupação de cada dia a partir de
+`GET /availability/occupancy`. Os campos de data continuam ali, para quem prefere digitar.
+
+**Consequências.** A lotação aparece antes da escolha. Um dia lotado não pode ser entrada, mas pode
+ser saída, porque o intervalo é semiaberto (R2). A palavra final continua sendo da API. O cálculo do
+mês (`lib/dates.ts`) é puro e testado; o calendário é navegável pelo teclado.
+
+## ADR-14 — Queda do banco e da API
+
+**Decisão.** A API trata o erro de conexões ociosas do pool (`pool.on('error')`) em vez de cair junto
+com o banco; todos os serviços usam `restart: unless-stopped`. O nginx resolve o endereço da API
+dinamicamente e desiste de conectar em 2 s.
+
+**Consequências.** Reiniciar o PostgreSQL não derruba a API (há teste e2e que encerra as conexões à
+força). Com a API fora, a tela mostra o erro em segundos, em vez de carregar sem fim.
