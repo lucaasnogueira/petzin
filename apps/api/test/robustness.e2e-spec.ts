@@ -1,3 +1,5 @@
+import { Client } from 'pg';
+import { TEST_DATABASE_URL } from './support/env';
 import { insertFamily } from './support/factories';
 import { createTestApp, type TestContext } from './support/test-app';
 
@@ -114,5 +116,32 @@ describe('Robustez da API (e2e)', () => {
       })
       .expect(201);
     expect(response.body.kennel.number).toBe(1);
+  });
+
+  it('explica em português os limites da paginação', async () => {
+    const response = await ctx
+      .api()
+      .get('/api/v1/owners')
+      .query({ page: 0, pageSize: 1000 })
+      .expect(400);
+    expect(response.body.errors).toEqual([
+      { field: 'page', messages: ['page deve ser no mínimo 1'] },
+      { field: 'pageSize', messages: ['pageSize deve ser no máximo 100'] },
+    ]);
+  });
+
+  it('sobrevive à queda das conexões com o banco', async () => {
+    const admin = new Client({ connectionString: TEST_DATABASE_URL });
+    await admin.connect();
+    await admin.query(
+      `select pg_terminate_backend(pid) from pg_stat_activity
+       where datname = current_database() and pid <> pg_backend_pid()`,
+    );
+    await admin.end();
+    // Tempo para o pool perceber as conexões perdidas.
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    await ctx.api().get('/health').expect(200);
+    await ctx.api().get('/api/v1/kennels').expect(200);
   });
 });

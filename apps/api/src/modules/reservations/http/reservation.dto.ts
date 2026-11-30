@@ -30,7 +30,8 @@ export class CreateReservationDto {
   @ApiProperty({ example: [1, 2], type: [Number] })
   @IsArray()
   @ArrayMinSize(1, { message: '$property deve ter ao menos 1 pet' })
-  @ArrayMaxSize(10)
+  // Só protege contra listas gigantes: o limite de 2 por canil é regra de domínio (422).
+  @ArrayMaxSize(10, { message: '$property deve ter no máximo $constraint1 itens' })
   @ArrayUnique({ message: '$property não pode ter ids repetidos' })
   @IsId({ each: true })
   petIds: number[];

@@ -15,12 +15,34 @@ export const STAY_LIMITS = {
 } as const;
 
 /**
- * Valida o período e devolve a quantidade de diárias.
+ * Valida o período de uma reserva e devolve a quantidade de diárias.
  * Diárias = noites: entrada em 10/11 e saída em 15/11 são 5 diárias.
  */
-export function validateStayPeriod({ checkIn, checkOut }: StayPeriod, today: CalendarDate): number {
-  const nights = daysBetween(checkIn, checkOut);
+export function validateStayPeriod(period: StayPeriod, today: CalendarDate): number {
+  const nights = countNights(period);
+  if (period.checkIn < today) {
+    throw new BusinessRuleError(
+      'CHECK_IN_IN_THE_PAST',
+      `A data de entrada (${period.checkIn}) não pode ser anterior a hoje (${today}).`,
+      { checkIn: period.checkIn, today },
+    );
+  }
+  ensureWithinLimits(period, nights, today);
+  return nights;
+}
 
+/**
+ * Consultar disponibilidade aceita datas passadas, mas respeita os mesmos limites da reserva:
+ * o sistema não cota uma estadia que não pode ser reservada.
+ */
+export function validateQuotePeriod(period: StayPeriod, today: CalendarDate): number {
+  const nights = countNights(period);
+  ensureWithinLimits(period, nights, today);
+  return nights;
+}
+
+function countNights({ checkIn, checkOut }: StayPeriod): number {
+  const nights = daysBetween(checkIn, checkOut);
   if (nights <= 0) {
     throw new BusinessRuleError(
       'INVALID_STAY_PERIOD',
@@ -28,13 +50,10 @@ export function validateStayPeriod({ checkIn, checkOut }: StayPeriod, today: Cal
       { checkIn, checkOut },
     );
   }
-  if (checkIn < today) {
-    throw new BusinessRuleError(
-      'CHECK_IN_IN_THE_PAST',
-      `A data de entrada (${checkIn}) não pode ser anterior a hoje (${today}).`,
-      { checkIn, today },
-    );
-  }
+  return nights;
+}
+
+function ensureWithinLimits({ checkIn }: StayPeriod, nights: number, today: CalendarDate): void {
   if (checkIn > addDays(today, STAY_LIMITS.maxDaysInAdvance)) {
     throw new BusinessRuleError(
       'CHECK_IN_TOO_FAR',
@@ -48,5 +67,4 @@ export function validateStayPeriod({ checkIn, checkOut }: StayPeriod, today: Cal
       { nights },
     );
   }
-  return nights;
 }

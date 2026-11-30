@@ -1,4 +1,4 @@
-import { Global, Inject, Module, type OnApplicationShutdown } from '@nestjs/common';
+import { Global, Inject, Logger, Module, type OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool, types } from 'pg';
@@ -13,6 +13,15 @@ import * as schema from './schema';
 const PG_DATE_OID = 1082;
 types.setTypeParser(PG_DATE_OID, (value: string) => value);
 
+function createPool(connectionString: string): Pool {
+  const pool = new Pool({ connectionString, max: 10, connectionTimeoutMillis: 10_000 });
+  // Sem este ouvinte, perder uma conexão ociosa (banco reiniciado) derrubaria o processo. O pool
+  // descarta a conexão perdida sozinho e abre outra na próxima consulta.
+  const logger = new Logger('DatabasePool');
+  pool.on('error', (error) => logger.warn(`Conexão ociosa perdida: ${error.message}`));
+  return pool;
+}
+
 @Global()
 @Module({
   providers: [
@@ -20,7 +29,7 @@ types.setTypeParser(PG_DATE_OID, (value: string) => value);
       provide: PG_POOL,
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) =>
-        new Pool({ connectionString: config.get('DATABASE_URL', { infer: true }), max: 10 }),
+        createPool(config.get('DATABASE_URL', { infer: true })),
     },
     {
       provide: DATABASE,

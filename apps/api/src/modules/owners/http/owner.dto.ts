@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
-import { IsEmail, Matches } from 'class-validator';
+import { IsEmail, IsOptional, Matches } from 'class-validator';
 import { PaginationQueryDto } from '../../../common/http/pagination.dto';
 import {
   NullableText,
@@ -23,6 +23,7 @@ export class CreateOwnerDto {
   @ApiPropertyOptional({ example: 'carlos@email.com', nullable: true, maxLength: 160 })
   @TransformString((value) => value.toLowerCase())
   @NullableText(160)
+  @IsOptional()
   @IsEmail({}, { message: '$property deve ser um e-mail válido' })
   email?: string | null;
 }

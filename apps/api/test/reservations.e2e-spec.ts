@@ -420,6 +420,17 @@ describe('Reservas (e2e)', () => {
       await ctx.api().get('/api/v1/availability').query({ checkIn: '2030-06-12' }).expect(400);
       await ctx
         .api()
+        .get('/api/v1/availability')
+        .query({ checkIn: '2030-06-01', checkOut: '2030-06-03' })
+        .expect(200);
+      const tooLong = await ctx
+        .api()
+        .get('/api/v1/availability')
+        .query({ checkIn: '2030-06-12', checkOut: '2031-05-12' })
+        .expect(422);
+      expect(tooLong.body.code).toBe('STAY_TOO_LONG');
+      await ctx
+        .api()
         .get('/api/v1/availability/occupancy')
         .query({ from: '2030-06-10', to: '2030-12-31' })
         .expect(422);

@@ -30,6 +30,7 @@ export class OwnersService {
    * todas as reservas, passadas e futuras, passam a enxergar o contato novo.
    */
   async update(id: number, changes: Partial<OwnerData>): Promise<OwnerDetails> {
+    if (!(await this.owners.exists(id))) throw new NotFoundError('OWNER', id);
     if (hasChanges(changes)) await this.owners.update(id, changes);
     return this.getById(id);
   }

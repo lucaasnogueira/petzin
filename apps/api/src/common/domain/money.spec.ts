@@ -6,6 +6,7 @@ describe('money', () => {
     ['80', 8000],
     ['80.5', 8050],
     ['0.01', 1],
+    ['0.00', 0],
     ['12345678.99', 1234567899],
   ])('toCents(%s) = %d', (amount, cents) => {
     expect(toCents(amount)).toBe(cents);

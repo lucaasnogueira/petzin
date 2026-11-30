@@ -1,5 +1,5 @@
 import { BusinessRuleError } from './domain.errors';
-import { STAY_LIMITS, validateStayPeriod } from './stay-period';
+import { STAY_LIMITS, validateQuotePeriod, validateStayPeriod } from './stay-period';
 
 const TODAY = '2030-06-10';
 
@@ -64,6 +64,27 @@ describe('validateStayPeriod', () => {
     expectRuleError(
       () => validateStayPeriod({ checkIn: '2031-06-11', checkOut: '2031-06-12' }, TODAY),
       'CHECK_IN_TOO_FAR',
+    );
+  });
+});
+
+describe('validateQuotePeriod', () => {
+  it('aceita consultar o passado', () => {
+    expect(validateQuotePeriod({ checkIn: '2030-06-01', checkOut: '2030-06-04' }, TODAY)).toBe(3);
+  });
+
+  it('não cota o que a reserva recusaria por duração ou antecedência', () => {
+    expectRuleError(
+      () => validateQuotePeriod({ checkIn: '2030-06-11', checkOut: '2030-12-31' }, TODAY),
+      'STAY_TOO_LONG',
+    );
+    expectRuleError(
+      () => validateQuotePeriod({ checkIn: '2032-01-01', checkOut: '2032-01-02' }, TODAY),
+      'CHECK_IN_TOO_FAR',
+    );
+    expectRuleError(
+      () => validateQuotePeriod({ checkIn: '2030-06-12', checkOut: '2030-06-12' }, TODAY),
+      'INVALID_STAY_PERIOD',
     );
   });
 });

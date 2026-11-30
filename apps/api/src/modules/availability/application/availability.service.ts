@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { type CalendarDate, daysBetween } from '../../../common/domain/calendar-date';
 import { Clock } from '../../../common/domain/clock';
 import { BusinessRuleError } from '../../../common/domain/domain.errors';
-import { type StayPeriod, validateStayPeriod } from '../../../common/domain/stay-period';
+import { type StayPeriod, validateQuotePeriod } from '../../../common/domain/stay-period';
 import { KennelsRepository } from '../../kennels/application/kennels.repository';
 import { PricingService } from '../../pricing/application/pricing.service';
 import { calculateTotal } from '../../pricing/domain/daily-rate';
@@ -20,9 +20,9 @@ export class AvailabilityService {
     private readonly clock: Clock,
   ) {}
 
-  /** Responde "cabe?" e "quanto custa?" antes de reservar, com as mesmas regras da reserva. */
+  /** Responde "cabe?" e "quanto custa?" antes de reservar, com os mesmos limites da reserva. */
   async check({ checkIn, checkOut }: StayPeriod): Promise<Availability> {
-    const nights = validateStayPeriod({ checkIn, checkOut }, this.clock.today());
+    const nights = validateQuotePeriod({ checkIn, checkOut }, this.clock.today());
     const [totalKennels, availableKennels, rate] = await Promise.all([
       this.kennels.countActive(),
       this.kennels.findAvailable({ checkIn, checkOut }),
