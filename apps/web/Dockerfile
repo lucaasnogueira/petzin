@@ -9,6 +9,9 @@ COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 RUN npm ci --workspace apps/web --no-audit --no-fund
 COPY apps/web apps/web
+# O front é estático: o fuso do hotel entra no build (o compose passa o mesmo da API).
+ARG VITE_HOTEL_TIMEZONE=America/Manaus
+ENV VITE_HOTEL_TIMEZONE=$VITE_HOTEL_TIMEZONE
 RUN npm run build --workspace apps/web
 
 # ---------- 2) nginx serve os arquivos e faz proxy de /api para a API ----------

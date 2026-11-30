@@ -7,6 +7,7 @@ name: petzin
 services:
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: petzin
       POSTGRES_USER: postgres
@@ -25,10 +26,11 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/petzin
       PORT: 3000
-      HOTEL_TIMEZONE: America/Manaus
+      HOTEL_TIMEZONE: '${HOTEL_TIMEZONE:-America/Manaus}'
       SEED_SAMPLE_DATA: '${SEED_SAMPLE_DATA:-true}'
     ports:
       - '${API_PORT:-3000}:3000'
@@ -40,6 +42,9 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+      args:
+        VITE_HOTEL_TIMEZONE: '${HOTEL_TIMEZONE:-America/Manaus}'
+    restart: unless-stopped
     ports:
       - '${WEB_PORT:-8080}:80'
     depends_on:
