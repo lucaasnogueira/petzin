@@ -1,0 +1,37 @@
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.timeline__item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-surface-muted);
+  border-left: 3px solid var(--color-border);
+}
+
+.timeline__item svg {
+  margin-top: 3px;
+}
+
+.timeline__item--vaccine {
+  border-left-color: var(--color-success);
+}
+
+.timeline__item--allergy {
+  border-left-color: var(--color-danger);
+}
+
+.timeline__item--medication {
+  border-left-color: var(--color-accent);
+}
+
+.timeline__item--consultation {
+  border-left-color: var(--color-info);
+}

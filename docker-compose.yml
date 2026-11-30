@@ -1,0 +1,50 @@
+# Sobe o projeto inteiro: docker compose up --build
+#   Front-end  → http://localhost:8080
+#   API        → http://localhost:3000/api/v1
+#   Swagger    → http://localhost:3000/docs
+name: petzin
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: petzin
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - '${DB_PORT:-5432}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d petzin']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/petzin
+      PORT: 3000
+      HOTEL_TIMEZONE: America/Manaus
+      SEED_SAMPLE_DATA: '${SEED_SAMPLE_DATA:-true}'
+    ports:
+      - '${API_PORT:-3000}:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - '${WEB_PORT:-8080}:80'
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:

@@ -1,0 +1,27 @@
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.segmented button {
+  border: 0;
+  background: var(--color-surface);
+  font: inherit;
+  font-size: 0.875rem;
+  padding: 7px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+.segmented button + button {
+  border-left: 1px solid var(--color-border);
+}
+
+.segmented button.is-active {
+  background: var(--color-primary);
+  color: #fff;
+}

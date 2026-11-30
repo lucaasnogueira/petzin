@@ -1,0 +1,6 @@
+# Garante LF em todos os arquivos de texto, inclusive em clones no Windows.
+# Scripts e arquivos usados dentro de containers Linux quebram com CRLF.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

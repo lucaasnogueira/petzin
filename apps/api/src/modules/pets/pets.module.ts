@@ -1,0 +1,14 @@
+import { Module } from '@nestjs/common';
+import { OwnersModule } from '../owners/owners.module';
+import { PetsRepository } from './application/pets.repository';
+import { PetsService } from './application/pets.service';
+import { PetsController } from './http/pets.controller';
+import { DrizzlePetsRepository } from './infrastructure/drizzle-pets.repository';
+
+@Module({
+  imports: [OwnersModule],
+  controllers: [PetsController],
+  providers: [PetsService, { provide: PetsRepository, useClass: DrizzlePetsRepository }],
+  exports: [PetsRepository],
+})
+export class PetsModule {}
