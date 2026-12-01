@@ -181,6 +181,61 @@ describe('Tutores, pets e histórico de saúde (e2e)', () => {
       });
     });
 
+    it.each([
+      ['em andamento', TODAY, '2030-06-12'],
+      ['futura', '2030-06-20', '2030-06-22'],
+    ])(
+      'não troca a espécie de quem divide o canil em reserva %s',
+      async (_case, checkIn, checkOut) => {
+        const { owner, pets } = await insertFamily(ctx.db, ['DOG', 'DOG']);
+        const petIds = pets.map((pet) => pet.id);
+        await ctx
+          .api()
+          .post('/api/v1/reservations')
+          .send({ ownerId: owner.id, petIds, checkIn, checkOut })
+          .expect(201);
+
+        const response = await ctx
+          .api()
+          .patch(`/api/v1/pets/${pets[0].id}`)
+          .send({ species: 'CAT' })
+          .expect(409);
+        expect(response.body).toMatchObject({ code: 'PET_SHARES_KENNEL', sharedStays: 1 });
+
+        // Os outros dados continuam editáveis, mesmo reenviando a espécie atual.
+        const renamed = await ctx
+          .api()
+          .patch(`/api/v1/pets/${pets[0].id}`)
+          .send({ name: 'Rex', species: 'DOG' })
+          .expect(200);
+        expect(renamed.body).toMatchObject({ name: 'Rex', species: 'DOG' });
+      },
+    );
+
+    it('troca a espécie de quem fica sozinho ou teve a reserva dividida cancelada', async () => {
+      const { owner, pets } = await insertFamily(ctx.db, ['DOG', 'DOG']);
+      const [rex, bolinha] = pets;
+      const period = { checkIn: '2030-06-20', checkOut: '2030-06-22' };
+      const shared = await ctx
+        .api()
+        .post('/api/v1/reservations')
+        .send({ ownerId: owner.id, petIds: [rex.id, bolinha.id], ...period })
+        .expect(201);
+      await ctx.api().patch(`/api/v1/reservations/${shared.body.id}/cancel`).expect(200);
+      await ctx
+        .api()
+        .post('/api/v1/reservations')
+        .send({ ownerId: owner.id, petIds: [rex.id], ...period })
+        .expect(201);
+
+      const response = await ctx
+        .api()
+        .patch(`/api/v1/pets/${rex.id}`)
+        .send({ species: 'CAT' })
+        .expect(200);
+      expect(response.body.species).toBe('CAT');
+    });
+
     it('não remove pet com histórico de reservas', async () => {
       const { owner, pets } = await insertFamily(ctx.db);
       await ctx

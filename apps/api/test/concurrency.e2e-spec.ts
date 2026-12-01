@@ -76,6 +76,29 @@ describe('Concorrência (e2e)', () => {
     ]).toContainEqual([deactivation.status, booking.status]);
   });
 
+  it('trocar a espécie e reservar o canil dividido ao mesmo tempo nunca mistura espécies', async () => {
+    const { owner, pets } = await insertFamily(ctx.db, ['DOG', 'DOG']);
+
+    const [change, booking] = await Promise.all([
+      ctx.api().patch(`/api/v1/pets/${pets[0].id}`).send({ species: 'CAT' }),
+      ctx
+        .api()
+        .post('/api/v1/reservations')
+        .send({
+          ownerId: owner.id,
+          petIds: pets.map((pet) => pet.id),
+          checkIn: '2030-06-15',
+          checkOut: '2030-06-20',
+        }),
+    ]);
+
+    // Quem chega depois é recusado: a reserva (422) ou a troca de espécie (409).
+    expect([
+      [200, 422],
+      [409, 201],
+    ]).toContainEqual([change.status, booking.status]);
+  });
+
   it('o mesmo pet reservado 5 vezes ao mesmo tempo: só uma reserva é aceita', async () => {
     const { owner, pets } = await insertFamily(ctx.db);
 

@@ -4,6 +4,9 @@ import type { OwnerContact } from '../../owners/domain/owner';
 export const SPECIES = ['DOG', 'CAT', 'OTHER'] as const;
 export type Species = (typeof SPECIES)[number];
 
+/** Dividir canil só vale para cachorros (o e-mail fala em "dois cachorros"). */
+export const canShareKennel = (species: Species): boolean => species === 'DOG';
+
 export interface PetSummary {
   id: number;
   name: string;

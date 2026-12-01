@@ -27,6 +27,8 @@ export abstract class PetsRepository {
   abstract findForStay(ids: number[]): Promise<PetForStay[]>;
   abstract exists(id: number): Promise<boolean>;
   abstract countReservations(id: number): Promise<number>;
+  /** Reservas confirmadas que ainda não terminaram e em que o pet divide o canil com outro. */
+  abstract countUnfinishedSharedStays(id: number, today: CalendarDate): Promise<number>;
   abstract create(data: PetData): Promise<number>;
   abstract update(id: number, changes: PetChanges): Promise<boolean>;
   abstract delete(id: number): Promise<boolean>;

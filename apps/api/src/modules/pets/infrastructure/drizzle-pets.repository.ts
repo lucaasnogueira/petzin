@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { and, asc, count, eq, inArray, or, type SQL } from 'drizzle-orm';
+import { and, asc, count, countDistinct, eq, gt, inArray, ne, or, type SQL } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { offsetOf, type PageRequest, type PageSlice } from '../../../common/application/pagination';
+import type { CalendarDate } from '../../../common/domain/calendar-date';
 import { containsText } from '../../../database/contains-pattern';
 import { DatabaseContext } from '../../../database/database-context';
-import { owners, pets, reservationPets } from '../../../database/schema';
+import { owners, pets, reservationPets, reservations } from '../../../database/schema';
 import {
   type PetChanges,
   type PetData,
@@ -72,6 +74,26 @@ export class DrizzlePetsRepository extends PetsRepository {
       .select({ total: count() })
       .from(reservationPets)
       .where(eq(reservationPets.petId, id));
+    return total;
+  }
+
+  async countUnfinishedSharedStays(id: number, today: CalendarDate): Promise<number> {
+    const companions = alias(reservationPets, 'companions');
+    const [{ total }] = await this.database.current
+      .select({ total: countDistinct(reservations.id) })
+      .from(reservationPets)
+      .innerJoin(reservations, eq(reservations.id, reservationPets.reservationId))
+      .innerJoin(
+        companions,
+        and(eq(companions.reservationId, reservations.id), ne(companions.petId, id)),
+      )
+      .where(
+        and(
+          eq(reservationPets.petId, id),
+          eq(reservations.status, 'CONFIRMED'),
+          gt(reservations.checkOut, today),
+        ),
+      );
     return total;
   }
 

@@ -121,12 +121,12 @@ Para usar outro fuso em desenvolvimento, mude `HOTEL_TIMEZONE` em `apps/api/.env
 
 ## Testes
 
-São **225 testes automatizados** em três níveis:
+São **229 testes automatizados** em três níveis:
 
 | Suíte                 | Comando                    | O que cobre                                                                                                                                       |
 | --------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Unitários da API (76) | `npm run test -w apps/api` | Regras puras (diárias, compartilhamento de canil, preço, fases, datas, dinheiro), caso de uso de reserva e tradução de erros                      |
-| **E2E da API (78)**   | `npm run test:e2e`         | Requisições HTTP reais contra PostgreSQL: fluxos, erros 400/404/409/422, constraints do banco, entradas hostis, queda do banco e **concorrência** |
+| **E2E da API (82)**   | `npm run test:e2e`         | Requisições HTTP reais contra PostgreSQL: fluxos, erros 400/404/409/422, constraints do banco, entradas hostis, queda do banco e **concorrência** |
 | Front-end (71)        | `npm run test -w apps/web` | Cliente HTTP, formulários (validação e erros da API), reserva, cadastro em lote, select com busca, painéis e componentes                          |
 
 Os testes e2e precisam de um PostgreSQL acessível em `localhost:5432` (usuário/senha `postgres`).

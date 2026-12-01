@@ -44,7 +44,7 @@ export class PetsController {
   @Patch(':id')
   @ApiOperation({ summary: 'Atualiza dados do pet' })
   @ApiOkResponse({ type: PetResponse })
-  @ApiProblemResponses(400, 404, 422)
+  @ApiProblemResponses(400, 404, 409, 422)
   update(@Param('id', IdParamPipe) id: number, @Body() dto: UpdatePetDto) {
     return this.petsService.update(id, dto);
   }

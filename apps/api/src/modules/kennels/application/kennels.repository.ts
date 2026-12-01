@@ -13,8 +13,9 @@ export abstract class KennelsRepository {
   abstract countUnfinishedReservations(id: number, today: CalendarDate): Promise<number>;
   abstract setActive(id: number, active: boolean): Promise<void>;
   /**
-   * Trava a agenda dos canis até o fim da transação em andamento. Quem reserva ou desativa um
-   * canil passa por aqui, então "consultar e depois gravar" não sofre condição de corrida.
+   * Trava a agenda dos canis até o fim da transação em andamento. Quem reserva, desativa
+   * um canil ou troca a espécie de um pet passa por aqui, então "consultar e depois gravar" não
+   * sofre condição de corrida.
    */
   abstract lockSchedule(): Promise<void>;
 }
