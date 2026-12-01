@@ -9,7 +9,7 @@ import './KennelCard.css';
 import { KennelDoorButton } from './KennelDoorButton';
 
 const statuses = {
-  inactive: { label: 'Inativo', tone: 'neutral' },
+  inactive: { label: 'Manutenção', tone: 'neutral' },
   occupied: { label: 'Ocupado', tone: 'info' },
   free: { label: 'Livre', tone: 'success' },
 } as const;

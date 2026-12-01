@@ -5,7 +5,11 @@ import { useWorkspace, type Panel } from '@/features/workspace/workspace-context
 import { kennelStatus } from '../kennel-status';
 import './KennelDoorButton.css';
 
-const hints = { free: 'livre, reservar', occupied: 'ocupado, ver hospedagem', inactive: 'inativo' };
+const hints = {
+  free: 'livre, reservar',
+  occupied: 'ocupado, ver hospedagem',
+  inactive: 'em manutenção',
+};
 
 /** Canil livre abre a reserva já com ele escolhido; ocupado mostra quem está hospedado. */
 function panelFor({ id, currentReservationId }: Kennel): Panel {
